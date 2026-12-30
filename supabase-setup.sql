@@ -23,16 +23,32 @@ create table if not exists public.products (
   updated_at timestamptz not null default now()
 );
 
+-- ── جدول الحماية من الطلبات المكرّرة (يخزّن تجزئة فقط) ──
+create table if not exists public.order_guard (
+  id uuid primary key default gen_random_uuid(),
+  phone_hash text,
+  ip_hash text,
+  created_at timestamptz not null default now()
+);
+create index if not exists order_guard_created_idx on public.order_guard(created_at);
+
 -- ── الصلاحيات (مهمّة) ──
 grant usage on schema public to anon, authenticated;
 grant select on public.settings to anon, authenticated;
 grant insert, update on public.settings to authenticated;
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
+grant select, insert on public.order_guard to anon, authenticated;
 
 -- ── حماية الصفوف (RLS) ──
 alter table public.settings enable row level security;
 alter table public.products enable row level security;
+alter table public.order_guard enable row level security;
+
+drop policy if exists "guard read" on public.order_guard;
+create policy "guard read" on public.order_guard for select to anon, authenticated using (true);
+drop policy if exists "guard insert" on public.order_guard;
+create policy "guard insert" on public.order_guard for insert to anon, authenticated with check (true);
 
 -- القراءة متاحة للجميع (الزوار يحتاجونها لعرض المتجر)
 drop policy if exists "settings read" on public.settings;

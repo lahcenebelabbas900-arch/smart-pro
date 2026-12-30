@@ -73,8 +73,8 @@ img{max-width:100%;display:block}
 .pcard .pn{font-weight:800;font-size:15px;margin-bottom:7px;line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .pp{display:flex;align-items:baseline;gap:8px;margin-top:auto}
-.pcard .pp .now{font-weight:900;color:var(--pri);font-size:16px;direction:ltr}
-.pcard .pp .old{font-size:13px;color:#94a3b8;text-decoration:line-through;direction:ltr}
+.pcard .pp .now{font-weight:900;color:var(--pri);font-size:16px}
+.pcard .pp .old{font-size:13px;color:#94a3b8;text-decoration:line-through}
 .pcard .cta{margin-top:10px;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
   padding:9px;font-weight:800;font-size:13.5px}
 .empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
@@ -89,8 +89,8 @@ img{max-width:100%;display:block}
 .pinfo-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-top:6px}
 .pinfo-form h1{font-size:23px;font-weight:900;margin:0 0 12px;line-height:1.35}
 .prow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.prow .now{font-size:32px;font-weight:900;color:var(--pri);direction:ltr}
-.prow .old{font-size:20px;color:#94a3b8;text-decoration:line-through;direction:ltr}
+.prow .now{font-size:32px;font-weight:900;color:var(--pri)}
+.prow .old{font-size:20px;color:#94a3b8;text-decoration:line-through}
 .prow .off{background:#ef4444;color:#fff;font-size:13.5px;font-weight:800;padding:5px 11px;border-radius:8px}
 
 .ofrm{margin-top:6px}
@@ -121,7 +121,7 @@ img{max-width:100%;display:block}
 .varopt{border:1.5px solid #dde3ec;border-radius:10px;padding:11px 18px;cursor:pointer;
   font-weight:800;font-size:16px;background:#f8fafc;user-select:none}
 .varopt.on{border-color:var(--pri);background:#f0fdf4;color:var(--pri)}
-.varopt .vp{color:#16a34a;font-weight:900;font-size:14px;margin-inline-start:5px;direction:ltr}
+.varopt .vp{color:#16a34a;font-weight:900;font-size:14px;margin-inline-start:5px}
 .varopt.on .vp{color:var(--pri)}
 
 /* ─── العروض ─── */
@@ -134,7 +134,7 @@ img{max-width:100%;display:block}
 .offer.on .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--pri)}
 .offer .ot{flex:1;font-weight:800;font-size:16.5px}
 .offer .obadge{font-size:12px;font-weight:800;background:#f59e0b;color:#fff;padding:3px 9px;border-radius:20px}
-.offer .op{font-weight:900;color:var(--pri);font-size:19px;direction:ltr}
+.offer .op{font-weight:900;color:var(--pri);font-size:19px}
 
 /* ─── الكمية ─── */
 .qtyrow{display:flex;align-items:center;gap:10px;margin-top:6px}
@@ -147,13 +147,13 @@ img{max-width:100%;display:block}
 .deliv .d{border:1.5px solid #dde3ec;border-radius:12px;padding:12px;text-align:center;cursor:pointer;
   font-weight:800;font-size:13.5px;background:#f8fafc;transition:.15s}
 .deliv .d.on{border-color:var(--pri);background:#f0fdf4;color:var(--pri)}
-.deliv .d small{display:block;font-weight:700;color:var(--mut);margin-top:3px;direction:ltr}
+.deliv .d small{display:block;font-weight:700;color:var(--mut);margin-top:3px}
 
 /* ─── الملخّص ─── */
 .summary{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:16px}
 .summary .r{display:flex;justify-content:space-between;padding:5px 0;font-size:15.5px;color:#475569}
 .summary .r.tot{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:10px;font-size:20px;font-weight:900;color:var(--ink)}
-.summary .r.tot b{color:var(--total);direction:ltr}
+.summary .r.tot b{color:var(--total)}
 
 /* ─── الزر ─── */
 .submit-btn{width:100%;margin-top:16px;background:var(--btn);color:#fff;border:none;border-radius:13px;
@@ -185,7 +185,7 @@ img{max-width:100%;display:block}
   transition:transform .28s ease;transform:translateY(0)}
 .sticky-order .so-info{display:flex;flex-direction:column;line-height:1.35;min-width:0}
 .sticky-order .so-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
-.sticky-order .so-price{font-weight:900;color:var(--pri);font-size:17px;direction:ltr}
+.sticky-order .so-price{font-weight:900;color:var(--pri);font-size:17px}
 .sticky-order .so-btn{flex:1;background:var(--btn);color:#fff;border:none;border-radius:12px;
   padding:14px 10px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;
   box-shadow:0 6px 16px rgba(22,163,74,.30)}
@@ -233,7 +233,8 @@ window.STORE_DEFAULT = {
   /* الربط */
   SHEET_URL: "",
   SHEET_SECRET: "",
-  FB_PIXEL_ID: "",
+  FB_PIXEL_ID: "",          // (قديم) يُستعمل إن كانت قائمة pixels فارغة
+  pixels: [],               // عدّة بيكسلات: [{type:"facebook",id:"..."},{type:"tiktok",id:"..."}]
 
   /* الحقول */
   fields: {
@@ -255,6 +256,12 @@ window.STORE_DEFAULT = {
   /* السلة المتروكة */
   abandoned_cart: 1,
   abandon_delay: 25,
+
+  /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
+  order_guard_enabled: 1,     // تفعيل الحماية
+  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
+  order_guard_ip: 1,          // منع تكرار نفس عنوان IP
 
   /* النصوص */
   txt_form_title:   "للطلب، يُرجى ملء الاستمارة 🚚",
@@ -312,6 +319,68 @@ window.PRODUCTS_DEFAULT = [
 
 </script>
 <script>
+/* ============================================================
+   PixelKit — دعم عدّة بيكسلات (فيسبوك + تيك توك) معاً
+   pixels = [{type:'facebook', id:'...'}, {type:'tiktok', id:'...'}, ...]
+   ============================================================ */
+window.PixelKit = (function () {
+  var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0;
+
+  function loadFB(ids) {
+    if (!ids.length) return;
+    if (!window.fbq) {
+      !function (f, b, e, v, n, t, s) {
+        if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
+        if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
+      }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    }
+    ids.forEach(function (id) { try { fbq('init', id); } catch (e) {} });
+    try { fbq('track', 'PageView'); } catch (e) {}
+    fbReady = true;
+  }
+
+  function loadTT(ids) {
+    if (!ids.length) return;
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+      ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+      ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+      for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+      ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e };
+      ttq.load = function (e, n) { var r = "https://analytics.tiktok.com/i18n/pixel/events.js"; ttq._i = ttq._i || {}, ttq._i[e] = [], ttq._i[e]._u = r, ttq._t = ttq._t || {}, ttq._t[e] = +new Date, ttq._o = ttq._o || {}, ttq._o[e] = n || {}; var o = d.createElement("script"); o.type = "text/javascript", o.async = !0, o.src = r + "?sdkid=" + e + "&lib=" + t; var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(o, a) };
+    }(window, document, 'ttq');
+    ids.forEach(function (id) { try { ttq.load(id); } catch (e) {} });
+    try { ttq.page(); } catch (e) {}
+    ttReady = true;
+  }
+
+  // ربط أسماء أحداث تيك توك
+  function ttName(ev) {
+    return { Lead: 'Contact', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout',
+             Purchase: 'CompletePayment', CompleteRegistration: 'CompleteRegistration' }[ev] || null;
+  }
+
+  return {
+    init: function (pixels) {
+      var fb = [], tt = [];
+      (pixels || []).forEach(function (p) {
+        var id = String((p && p.id) || '').trim(); if (!id) return;
+        if ((p.type || 'facebook') === 'tiktok') tt.push(id); else fb.push(id);
+      });
+      fbCount = fb.length; ttCount = tt.length;
+      loadFB(fb); loadTT(tt);
+    },
+    hasAny: function () { return fbCount > 0 || ttCount > 0; },
+    track: function (ev, data) {
+      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, data) : fbq('track', ev); } catch (e) {} }
+      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, data) : ttq.track(tn); } catch (e) {} } }
+    }
+  };
+})();
+
+</script>
+<script>
 // بيانات الولايات الجزائرية (58) — الأسعار قابلة للتعديل من هنا
 // office = سعر التوصيل للمكتب، home = سعر التوصيل للمنزل (0 = غير محدد/مجاني)
 window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office":0,"home":0,"baladiat":["Adrar","Aougrout","Aoulef","Bouda","Fenoughil","In Zghmir","Ouled Ahmed Timmi","Reggane","Sali","Sebaa","Tamantit","Tamekten","Timimoun","Titt","Tsabit","Zaouiet Kounta"],"offices":[]},"chlef":{"name":"الشلف Chlef 02","matricule":"02","office":0,"home":0,"baladiat":["Chlef","Abou El Hassan","Ain Merane","Benairia","Beni Bouattab","Beni Haoua","Beni Rached","Boukadir","Bouzeghaia","Breira","Chettia","Dahra","Hadjadj","Kremis","El Marsa","Harchoun","Herenfa","Labiod Medjadja","Moussadek","Oued Fodda","Oued Goussine","Oued Sly","Ouled Abbes","Ouled Ben Abdelkader","Ouled Fares","Oum Drou","Sendjas","Sidi Abderrahmane","Sidi Akkacha","Sobha","Tadjena","Talassa","Taougrite","Tenes","Zeboudja"],"offices":[]},"laghouat":{"name":"الأغواط Laghouat 03","matricule":"03","office":0,"home":0,"baladiat":["Laghouat","Aflou","Ain Madhi","Ain Sidi Ali","Beidha","Bennasser Benchohra","Brida","El Assafia","El Ghicha","El Houaita","Gueltat Sidi Saad","Hadj Mechri","Hassi Delaa","Hassi Rmel","Kheneg","Ksar El Hirane","Oued Morra","Oued Mzi","Sebgag","Sidi Bouzid","Sidi Makhlouf","Tadjemout","Tadjrouna","Taouiala"],"offices":[]},"oum_el_bouaghi":{"name":"أم البواقي Oum El Bouaghi 04","matricule":"04","office":0,"home":0,"baladiat":["Oum El Bouaghi","Ain Babouche","Ain Beida","Ain Diss","Ain Fakroun","Ain Kercha","Ain Mlila","Ain Zitoun","Behir Chergui","Berriche","Bir Chouhada","Dhalâa","El Amiria","El Belala","El Djazia","El Fedjoudj Boughrara","El Harmilia","Fkirina","Hanchir Toumghani","Ksar Sbahi","Meskiana","Oued Nini","Ouled Gacem","Ouled Hamla","Ouled Zouai","Rahia","Sigus","Souk Naamane","Zorg"],"offices":[]},"batna":{"name":"باتنة Batna 05","matricule":"05","office":0,"home":0,"baladiat":["Batna","Ain Djasser","Ain Touta","Ain Yagout","Arris","Azil Abedelkader","Barika","Beni Foudhala El Hakania","Bitam","Boulhilat","Boumagueur","Boumia","Bouzina","Chemora","Chir","Djerma","Djezzar","El Hassi","El Madher","Fesdis","Foum Toub","Ghassira","Gosbat","Guigba","Hidoussa","Ichmoul","Inoughissen","Kimmel","Ksar Bellezma","Larbaa","Lazrou","Lemcene","Maafa","Menaa","Merouana","NGaous","Oued Chaaba","Oued El Ma","Oued Taga","Ouled Ammar","Ouled Aouf","Ouled Fadel","Ouled Salem","Ouled Si Slimane","Ras Eioun","Ras El Aioun","Rahbat","Sefiane","Seggana","Seriana","Talkhamt","Tazoult","Taxlent","Teniet El Abed","Tighanimine","Tigharghar","Tilatou","Timgad","Zanat El Beida"],"offices":[]},"bejaia":{"name":"بجاية Bejaia 06","matricule":"06","office":0,"home":0,"baladiat":["Bejaia","Adekar","Ait Rzine","Ait Smail","Akbou","Akfadou","Amalou","Amizour","Aokas","Barbacha","Beni Djellil","Beni Ksila","Beni Melikeche","Beni Maouche","Beni Ourtilane","Boudjellil","Bouhamza","Boukhelifa","Chellata","Chemini","Darguina","Draâ El Caid","El Kseur","Fenaia Il Maten","Ferragon","Ighil Ali","Ighram","Kendira","Kherrata","Leflaye","Mcisna","Melbou","Oued Ghir","Ouzellaguen","Seddouk","Sidi Aich","Sidi Ayad","Sidi Saad","Souk El Tenine","Souk Oufella","Tala Hamza","Tamokra","Tamridjet","Taourit Ighil","Taslent","Tazmalt","Tibane","Tichy","Tifra","Timezrit","Tinebdar","Tizi NBerber","Toudja"],"offices":[]},"biskra":{"name":"بسكرة Biskra 07","matricule":"07","office":0,"home":0,"baladiat":["Biskra","Ain Naga","Ain Zaatout","Bordj Ben Azzouz","Bouchagroune","Branis","Chetma","Djemorah","El Feidh","El Ghrous","El Hadjab","El Haouch","El Kantara","El Outaya","Foughala","Khenguet Sidi Nadji","Lichana","Lioua","Mchouneche","Mekhadma","Mlili","Oumache","Ourlal","Sidi Okba","Tolga","Zeribet El Oued"],"offices":[]},"bechar":{"name":"بشار Bechar 08","matricule":"08","office":0,"home":0,"baladiat":["Bechar","Abadla","Beni Ounif","Boukais","Erg Ferradj","Kenadsa","Lahmar","Mechraa Houari Boumedienne","Meridja","Mogheul","Taghit"],"offices":[]},"blida":{"name":"البليدة Blida 09","matricule":"09","office":0,"home":0,"baladiat":["Blida","Ain Romana","Beni Mered","Beni Tamou","Benkhelil","Bouarfa","Boufarik","Bougara","Bouinan","Chebli","Chiffa","Chrea","Djebabra","El Affroun","Guerrouaou","Hammam Melouane","Larbaa","Meftah","Mouzaia","Oued Djer","Oued El Alleug","Ouled Selama","Ouled Yaich","Souhan","Souma"],"offices":[]},"bouira":{"name":"البويرة Bouira 10","matricule":"10","office":0,"home":0,"baladiat":["Bouira","Aghbalou","Ahl El Ksar","Ain Bessam","Ain El Hadjar","Ain Laloui","Ain Turk","Ait Laaziz","Aomar","Bechloul","Bir Ghbalou","Bordj Okhriss","Boudarbala","Boukram","Chorfa","Dechmia","Dirah","Djebahia","El Adjiba","El Asnam","El Hakimia","El Hachimia","El Khabouzia","El Mokrani","Guerrouma","Haizer","Hanif","Kadiria","Lakhdaria","Maala","Mchedallah","Mezdour","Oued El Berdi","Ouled Rached","Raouraoua","Ridane","Saharidj","Souk El Khemis","Sour El Ghozlane","Taghzout","Takerbouzt","Taourirt","Zbarbar"],"offices":[]},"tamanrasset":{"name":"تمنراست Tamanrasset 11","matricule":"11","office":0,"home":0,"baladiat":["Tamanrasset","Abalessa","Ain Amguel","Idles","Tazrouk"],"offices":[]},"tebessa":{"name":"تبسة Tebessa 12","matricule":"12","office":0,"home":0,"baladiat":["Tebessa","Ain Zerga","Bedjene","Bekkaria","Bir Dheheb","Bir El Ater","Bir Mokadem","Boukhadra","Boulhaf Dyr","Cheria","El Aouinet","El Houidjbet","El Kouif","El Ma El Biodh","El Meridj","El Mezeraa","El Ogla","El Ogla Malha","Ferkane","Gorriguer","Hammamet","Morsott","Negrine","Ouenza","Oum Ali","Saf Saf El Ouesra","Stah Guentis","Telidjen"],"offices":[]},"tlemcen":{"name":"تلمسان Tlemcen 13","matricule":"13","office":0,"home":0,"baladiat":["Tlemcen","Ain Fezza","Ain Fetah","Ain Ghoraba","Ain Kebira","Ain Nehala","Ain Talout","Ain Youcef","Amieur","Azails","Bab El Assa","Beni Bahdel","Beni Boussaid","Beni Khaled","Beni Mester","Beni Ouarsous","Beni Smiel","Bensekrane","Bouhlou","Bouihi","Chetouane","Dar Yaghmouracene","Djebala","El Aricha","El Fehoul","El Gor","Fellaoucene","Ghazaouet","Hammam Boughrara","Hennaya","Honnaine","Maghnia","Mansourah","Marsa Ben M'hidi","Msirda Fouaga","Nedroma","Oued Chouli","Ouled Mimoun","Ouled Riyah","Remchi","Sabra","Sebbaa Chioukh","Sebdou","Sidi Abdelli","Sidi Djillali","Sidi Medjahed","Souahlia","Souani","Souk Tleta","Terny Beni Hediel","Tianet","Zenata"],"offices":[]},"tiaret":{"name":"تيارت Tiaret 14","matricule":"14","office":0,"home":0,"baladiat":["Tiaret","Ain Bouchekif","Ain Deheb","Ain El Hadid","Ain Kermes","Ain Zarit","Bougara","Chehaima","Dahmouni","Djebilet Rosfa","Djillali Ben Amar","Faidja","Frenda","Guertoufa","Hamadia","Ksar Chellala","Madna","Mahdia","Mechraa Safa","Medrissa","Medroussa","Meghila","Mellakou","Nadorah","Naima","Oued Lilli","Rahouia","Rechaiga","Sebaine","Sebt","Serghine","Si Abdelghani","Sidi Abderrahmane","Sidi Ali Mellal","Sidi Bakhti","Sidi Hosni","Sougueur","Takdempt","Tamezguida","Tousnina","Zmalet El Emir Abdelkader"],"offices":[]},"tizi_ouzou":{"name":"تيزي وزو Tizi Ouzou 15","matricule":"15","office":0,"home":0,"baladiat":["Tizi Ouzou","Abi Youcef","Agouni Gueghrane","Aghribs","Ain El Hammam","Ain Zaouia","Ait Aggouacha","Ait Bouaddou","Ait Boumahdi","Ait Chafaa","Ait Khellili","Ait Mahmoud","Ait Oumalou","Ait Toudert","Ait Yahia","Ait Yahia Moussa","Akbil","Akerrou","Assi Youcef","Azazga","Azeffoun","Beni Aissi","Beni Douala","Beni Yenni","Beni Ziki","Beni Zmenzer","Boghni","Boudjima","Bounouh","Bouzeguene","Draa Ben Khedda","Draa El Mizan","Freha","Frikat","Iboudrarene","Idjeur","Iferhounene","Ifigha","Iflissen","Illilten","Illoula Oumalou","Imsouhal","Irdjen","Larbaa Nath Irathen","Mekla","Maatkas","Makouda","Mechtras","Mizrana","Ouacif","Ouadhia","Ouaguenoun","Sidi Namane","Souama","Souk El Thenine","Tadmait","Tigzirt","Timizart","Tirmitine","Tizi Gheniff","Tizi NTleta","Yakourene","Yattafene","Zekri","Tizi Rached"],"offices":[]},"alger":{"name":"الجزائر Alger 16","matricule":"16","office":0,"home":0,"baladiat":["Alger Centre","Ain Taya","Ain Benian","Bab El Oued","Bab Ezzouar","Baba Hassen","Bachedjerah","Bains Romains","Baraki","Ben Aknoun","Beni Messous","Bir Mourad Rais","Bir Touta","Birkhadem","Bologhine Ibn Ziri","Bordj El Bahri","Bordj El Kiffan","Bourouba","Bouzareah","Casbah","Cheraga","Dar El Beida","Dely Ibrahim","Djasr Kasentina","Douera","Draria","El Achour","El Biar","El Harrach","El Madania","El Magharia","El Marsa","El Mouradia","Haraoua","Hussein Dey","Hydra","Kherrouba","Kouba","Les Eucalyptus","Maalma","Mohamed Belouizdad","Mohammedia","Oued Koriche","Oued Smar","Ouled Chebel","Ouled Fayet","Rahmania","Rais Hamidou","Reghaia","Rouiba","Saoula","Sidi Mhamed","Sidi Moussa","Souidania","Staoueli","Tessala El Merdja","Zeralda"],"offices":[]},"djelfa":{"name":"الجلفة Djelfa 17","matricule":"17","office":0,"home":0,"baladiat":["Djelfa","Ain Chouhada","Ain El Ibel","Ain Fekka","Ain Maabed","Ain Oussera","Amourah","Benhar","Beni Yagoub","Birine","Bouira Lahdab","Charef","Dar Chioukh","Deldoul","Douis","El Guedid","El Idrissia","El Khemis","Faidh El Botma","Guernini","Guettara","Had Sahary","Hassi Bahbah","Hassi El Euch","Hassi Fedoul","Mliliha","Messaad","Moudjebara","Oum Laadham","Sed Rahal","Selmana","Sidi Baizid","Sidi Ladjel","Tadmit","Zaafrane","Zaccar"],"offices":[]},"jijel":{"name":"جيجل Jijel 18","matricule":"18","office":0,"home":0,"baladiat":["Jijel","Bordj Tahar","Boudria Beni Yadjis","Bouraoui Belhadef","Boussif Ouled Askeur","Chekfa","El Ancer","El Aouana","El Kennar Nouchfi","El Milia","Emir Abdelkader","Erraguene","Ghebala","Khiri Oued Adjoul","Kaous","Oudjana","Ouled Rabah","Ouled Yahia Khedrouche","Selma Benziada","Settara","Sidi Abdelaziz","Sidi Maarouf","Taher","Texenna","Ziama Mansouriah"],"offices":[]},"setif":{"name":"سطيف Setif 19","matricule":"19","office":0,"home":0,"baladiat":["Setif","Ain Abessa","Ain Arnat","Ain Azel","Ain El Kebira","Ain El Hadjar","Ain Oulmene","Ain Roua","Ain Sebt","Ait Naoual Mezada","Ait Tizi","Amoucha","Babor","Bazer Sakhra","Beidha Bordj","Bir El Arch","Beni Aziz","Beni Chebana","Beni Fouda","Beni Hocine","Beni Ourtilane","Beni Oussine","Bir Haddada","Boutaleb","Dehamcha","Djemila","Draa Kebila","El Eulma","El Ouldja","El Ouricia","Guellal","Guelta Zerka","Guelta","Guidjel","Hammam Soukhna","Hamma","Hammam Guergour","Harbil","Kasr El Abtal","Maaouia","Maouaklane","Mezlog","Oued El Bared","Ouled Addouane","Ouled Saber","Ouled Si Ahmed","Ouled Tebben","Rasfa","Salah Bey","Serdj El Ghoul","Tachouda","Tala Ifacene","Taya","Tella","Tizi NBechar"],"offices":[]},"saida":{"name":"سعيدة Saida 20","matricule":"20","office":0,"home":0,"baladiat":["Saida","Ain El Hadjar","Ain Sekhouna","Ain Soltane","Doui Thabet","El Hassasna","Hounet","Maamora","Moulay Larbi","Ouled Brahim","Ouled Khaled","Sidi Ahmed","Sidi Amar","Sidi Boubekeur","Tircine","Youb"],"offices":[]},"skikda":{"name":"سكيكدة Skikda 21","matricule":"21","office":0,"home":0,"baladiat":["Skikda","Ain Bouziane","Ain Charchar","Ain Kechra","Ain Zouit","Azzaba","Bekkouche Lakhdar","Ben Azzouz","Beni Bechir","Beni Oulbane","Beni Zid","Bin El Ouiden","Bouchtata","Cheraia","Collo","Djendel Saadi Mohamed","El Hadaiek","El Ghedir","El Harrouch","El Marsa","Emdjez Edchich","Es Sebt","Filfila","Hamadi Krouma","Kanoua","Kerkera","Khenag Maoune","Oued Zhor","Ouldja Boulbalout","Ouled Attia","Ouled Habbaba","Oum Toub","Ramdane Djamel","Salah Bouchaour","Sidi Mezghiche","Tamlous","Zerdaza","Zitouna"],"offices":[]},"sidi_bel_abbes":{"name":"سيدي بلعباس Sidi Bel Abbes 22","matricule":"22","office":0,"home":0,"baladiat":["Sidi Bel Abbes","Ain Adden","Ain El Berd","Ain Kada","Ain Thrid","Ain Tindamine","Amarnas","Badredine El Mokrani","Belarbi","Ben Badis","Benachiba Chelia","Bir El Hammam","Boudjebaa El Bordj","Boukhanefis","Chetouane Belaila","Dhaya","El Hassasna","Hassi Dahou","Hassi Zehana","Lamtar","Makedra","Marhoum","Merine","Mezaourou","Mostefa Ben Brahim","Moulay Slissen","Oued Sebaa","Oued Sefioun","Oued Taourira","Ras El Ma","Redjem Demouche","Sehala Thaoura","Sfisef","Sidi Ali Benyoub","Sidi Ali Boussidi","Sidi Brahim","Sidi Chaib","Sidi Daho Zair","Sidi Hamadouche","Sidi Khaled","Sidi Lahcene","Sidi Yacoub","Tabia","Tafissour","Taoudmout","Teghalimet","Telagh","Tenira","Tessala","Tilmouni","Zerouala"],"offices":[]},"annaba":{"name":"عنابة Annaba 23","matricule":"23","office":0,"home":0,"baladiat":["Annaba","Ain Berda","Berahal","Chetaibi","El Bouni","El Hadjar","El Kala","El Tarf","Oued El Aneb","Seraidi","Sidi Amar","Treat"],"offices":[]},"guelma":{"name":"قالمة Guelma 24","matricule":"24","office":0,"home":0,"baladiat":["Guelma","Ain Ben Beida","Ain Hassania","Ain Larbi","Ain Makhlouf","Ain Reggada","Bouchegouf","Ben Djerrah","Beni Mezline","Bordj Sabat","Bou Hamdane","Bouati Mahmoud","Bouchekouf","Bouhachana","Dahouara","Djeballah Khemissi","El Fedjoudj","Guelaat Bou Sbaa","Hammam Debagh","Hammam Nbails","Heliopolis","Khezaras","Medjez Amar","Medjez Sfa","Nechmaya","Oued Cheham","Oued Fragha","Oued Zenati","Ras El Agba","Roknia","Sellaoua Announa","Sidi Mezghiche","Tamlouka"],"offices":[]},"constantine":{"name":"قسنطينة Constantine 25","matricule":"25","office":0,"home":0,"baladiat":["Constantine","Ain Abid","Ain Smara","Ben Badis","Beni Hamiden","Didouche Mourad","El Khroub","Hamma Bouziane","Ibn Ziad","Messaoud Boudjeriou","Ouled Rahmoune","Zighoud Youcef"],"offices":[]},"medea":{"name":"المدية Medea 26","matricule":"26","office":0,"home":0,"baladiat":["Medea","Ain Boucif","Ain Ouksir","Aissaouia","Aziz","Baata","Ben Chicao","Beni Slimane","Berrouaghia","Bir Ben Laabed","Boghar","Bouaiche","Bouaichoune","Bouchrahil","Boughzoul","Bouskene","Chellalat El Adhaoura","Cheniguel","Damiat","Derrag","Djouab","Draa Essamar","El Azizia","El Guelbelkebir","El Hamdania","El Omaria","El Ouinet","Hannacha","Kef Lakhdar","Khams Djouamaa","Ksar El Boukhari","Maghraoua","Medjebar","Meftaha","Mezerana","Mihoub","Ouamri","Oued Harbil","Ouled Antar","Ouled Bouachra","Ouled Brahim","Ouled Deid","Ouled Hellal","Ouled Maaref","Oum El Djellil","Ouzera","Rebaia","Saneg","Sedraya","Seghouane","Si Mahdjoub","Sidi Damed","Sidi Naamane","Sidi Rabie","Sidi Zahar","Sidi Ziane","Souagui","Tablat","Tafraout","Tamesguida","Tletat Ed Douair","Zoubiria"],"offices":[]},"mostaganem":{"name":"مستغانم Mostaganem 27","matricule":"27","office":0,"home":0,"baladiat":["Mostaganem","Achaacha","Ain Boudinar","Ain Nouissi","Ain Sidi Cherif","Ain Tedles","Benabdelmalek Ramdane","Bouguirat","Fornaka","Hadjadj","Hassi Mameche","Hassiane","Khadra","Kheireddine","Mansourah","Mazagran","Mesra","Nekmaria","Oued El Kheir","Ouled Boughalem","Ouled Maallah","Safsaf","Sayada","Sidi Ali","Sidi Belattar","Sidi Lakhdar","Sirat","Souaflia","Sour","Stidia","Tazgait","Touahria"],"offices":[]},"msila":{"name":"المسيلة MSila 28","matricule":"28","office":0,"home":0,"baladiat":["MSila","Ain El Hadjel","Ain El Melh","Ain Fares","Ain Khadra","Ain Rich","Belaiba","Ben Srour","Beni Ilmane","Benzouh","Berhoum","Bir Foda","Bou Saada","Bouti Sayeh","Chellal","Dehahna","Djebel Messaad","El Hamel","El Houamed","Hammam Dalaa","Khatouti Sed Eldjir","Khoubana","Maadid","Maarif","Magra","Mcif","Medjedel","Menaa","Mohamed Boudiaf","Ouanougha","Ouled Addi Guebala","Ouled Derradj","Ouled Madhi","Ouled Mansour","Ouled Sidi Brahim","Ouled Slimane","Oultem","Sidi Aissa","Sidi Ameur","Sidi Hadjeres","Sidi Mhamed","Slim","Souamaa","Tamsa","Tarmount"],"offices":[]},"mascara":{"name":"معسكر Mascara 29","matricule":"29","office":0,"home":0,"baladiat":["Mascara","Ain Fares","Ain Fekan","Ain Ferah","Ain Fras","Alaimia","Aouf","Benian","Bouhenni","Bouhanifia","Chorfa","El Bordj","El Gaada","El Ghomri","El Guettana","El Hachem","El Keurt","El Menaouer","El Mhassas","El Mhir","Froha","Gharrous","Ghriss","Guerdjoum","Hacine","Khalouia","Makhda","Mamounia","Maoussa","Matemore","Mocta Douz","Mohammadia","Nesmoth","Oggaz","Oued El Abtal","Oued Taria","Ras Ain Amirouche","Sedjerara","Sehailia","Sidi Abdelmoumene","Sidi Boussaid","Sidi Kada","Sig","Tighennif","Tizi","Zahana"],"offices":[]},"ouargla":{"name":"ورقلة Ouargla 30","matricule":"30","office":0,"home":0,"baladiat":["Ouargla","Ain Beida","El Borma","Hassi Ben Abdellah","Hassi Messaoud","Ngoussa","Rouissat","Sidi Khouiled"],"offices":[]},"oran":{"name":"وهران Oran 31","matricule":"31","office":0,"home":0,"baladiat":["Oran","Ain Biya","Ain Kerma","Ain Turk","Arzew","Ben Freha","Bethioua","Bir El Djir","Boufatis","Bousfer","Boutlelis","El Ancor","El Braya","El Kerma","Es Senia","Gdyel","Hassi Ben Okba","Hassi Bounif","Hassi Mefsoukh","Marsa El Hadjadj","Mers El Kebir","Messerghin","Oued Tlelat","Sidi Benyebka","Sidi Chami","Tafraoui"],"offices":[]},"bayadh":{"name":"البيض El Bayadh 32","matricule":"32","office":0,"home":0,"baladiat":["El Bayadh","Arbaouat","Boualem","Bougtob","Boussemghoun","Brezina","Cheguig","Chellala","El Abiodh Sidi Cheikh","El Bnoud","El Kheiter","El Mehara","Ghassoul","Kef El Ahmar","Krakda","Rogassa","Sidi Amar","Sidi Slimane","Sidi Tiffour","Stitten","Tousmouline"],"offices":[]},"illizi":{"name":"إليزي Illizi 33","matricule":"33","office":0,"home":0,"baladiat":["Illizi","Bordj Omar Driss","Debdeb","In Amenas"],"offices":[]},"bordj_bou_arreridj":{"name":"برج بوعريريج Bordj Bou Arreridj 34","matricule":"34","office":0,"home":0,"baladiat":["Bordj Bou Arreridj","Ain Taghrout","Ain Tesra","Belimour","Ben Daoud","Bir Kasdali","Bordj Ghedir","Bordj Zemmoura","Colla","Djaafra","El Ach","El Achir","El Anasser","El Hamadia","El Mhir","El Main","Ghailasa","Haraza","Hasnaoua","Khelil","Ksour","Mansoura","Medjana","Ouled Brahem","Ouled Dahmane","Ouled Sidi Brahim","Rabta","Ras El Oued","Sidi Embarek","Tefreg","Taglait","Teniet En Nasr","Tassameurt","Tixter"],"offices":[]},"boumerdes":{"name":"بومرداس Boumerdes 35","matricule":"35","office":0,"home":0,"baladiat":["Boumerdes","Afir","Ammal","Baghlia","Ben Choud","Beni Amrane","Bordj Menaiel","Boudouaou","Boudouaou El Bahri","Bouzegza Keddara","Chabet El Ameur","Corso","Dellys","Djinet","El Kharrouba","Hammedi","Isser","Khemis El Khechna","Larbatache","Leghata","Naciria","Ouled Aissa","Ouled Hedadj","Ouled Moussa","Si Mustapha","Sidi Daoud","Souk El Had","Taourga","Thenia","Tidjelabine","Timezrit","Zemmouri"],"offices":[]},"el_tarf":{"name":"الطارف El Tarf 36","matricule":"36","office":0,"home":0,"baladiat":["El Tarf","Ain El Assel","Ain Kerma","Asfour","Ben Mhidi","Berrihane","Besbes","Bougous","Bouhadjar","Bouteldja","Chebaita Mokhtar","Chihani","Drean","Echatt","El Aioun","El Kala","Hammam Beni Salah","Lac Des Oiseaux","Oued Zitoun","Raml Souk","Souarekh","Zerizer","Zitouna"],"offices":[]},"tindouf":{"name":"تندوف Tindouf 37","matricule":"37","office":0,"home":0,"baladiat":["Tindouf","Oum El Assel"],"offices":[]},"tissemsilt":{"name":"تيسمسيلت Tissemsilt 38","matricule":"38","office":0,"home":0,"baladiat":["Tissemsilt","Ammari","Beni Chaib","Beni Lahcene","Bordj Bou Naama","Bordj El Emir Abdelkader","Boucaid","Khemisti","Larbaa","Lardjem","Layoune","Ouled Bessem","Sidi Abed","Sidi Boutouchent","Sidi Lantri","Sidi Slimane","Tamalaht","Theniet El Had","Youssoufia"],"offices":[]},"el_oued":{"name":"الوادي El Oued 39","matricule":"39","office":0,"home":0,"baladiat":["El Oued","Bayadha","Ben Guecha","Debila","Douar El Maa","El Ogla","Guemar","Hamraia","Hassani Abdelkrim","Hassi Khalifa","Kouinine","Magrane","Mih Ouansa","Nakhla","Oued Alenda","Ourmes","Reguiba","Robbah","Sidi Aoun","Taghzout","Taleb Larbi","Trifaoui"],"offices":[]},"khenchela":{"name":"خنشلة Khenchela 40","matricule":"40","office":0,"home":0,"baladiat":["Khenchela","Ain Touila","Babar","Baghai","Bouhmama","Chelia","Chechar","Djellal","El Hamma","El Mahmal","El Oueldja","Ensigha","Kais","Khirane","Msara","Mtoussa","Ouled Rechache","Remila","Tamza","Taouzianat","Yabous"],"offices":[]},"souk_ahras":{"name":"سوق أهراس Souk Ahras 41","matricule":"41","office":0,"home":0,"baladiat":["Souk Ahras","Ain Soltane","Ain Zana","Bir Bouhouche","Drea","Haddada","Hanancha","Khedara","Khemissa","Mdaourouch","Mechroha","Merahna","Oued Kebrit","Ouled Driss","Ouled Moumen","Oum El Adhaim","Oued El Berd","Ragouba","Safel El Ouiden","Sedrata","Sidi Fredj","Taoura","Terraguelt","Tiffech","Zaarouria","Zouabi"],"offices":[]},"tipaza":{"name":"تيبازة Tipaza 42","matricule":"42","office":0,"home":0,"baladiat":["Tipaza","Aghbal","Ahmer El Ain","Ain Tagourait","Attatba","Beni Milleuk","Bou Haroun","Bou Ismaïl","Bourkika","Chaiba","Cherchell","Damous","Douaouda","Fouka","Gouraya","Hadjout","Hadjret Ennous","Khemisti","Koléa","Larhat","Menaceur","Merad","Messelmoun","Nador","Sidi Amar","Sidi Ghiles","Sidi Rached","Sidi Semiane"],"offices":[]},"mila":{"name":"ميلة Mila 43","matricule":"43","office":0,"home":0,"baladiat":["Mila","Ahmed Rachedi","Ain Beida Harriche","Ain Mellouk","Ain Tine","Amira Arras","Benyahia Abderrahmane","Bouhatem","Chelghoum Laid","Chigara","Derrahi Bousselah","El Mechira","Elayadi Barbes","Ferdjioua","Grarem Gouga","Hamala","Mchira","Minar Zarza","Oued Athmania","Oued Endja","Oued Seguen","Ouled Khalouf","Rouached","Sidi Khelifa","Sidi Merouane","Tadjenanet","Tassadane Haddada","Teleghma","Terrai Bainen","Tessala Lemtai","Tiberguent","Yahia Beni Guecha","Zeghaia"],"offices":[]},"ain_defda":{"name":"عين الدفلى Ain Defla 44","matricule":"44","office":0,"home":0,"baladiat":["Ain Defla","Ain Benian","Ain Bouyahia","Ain El Ibel","Ain Soltane","Arib","Barbouche","Bathia","Belaas","Ben Allal","Bir Ould Khelifa","Bordj Emir Khaled","Boumedfaa","Bourached","Djelida","Djemaa Ouled Cheikh","Djendel","El Abadia","El Amra","El Attaf","El Maine","Hammam Righa","Hassania","Hassasna","Khemis Miliana","Mekhatria","Miliana","Oued Chendefa","Oued Djemaa","Rouina","Sidi Lakhdar","Tacheta Zegagha","Tarik Ibn Ziad","Tiberkanine","Zeddine"],"offices":[]},"naama":{"name":"النعامة Naama 45","matricule":"45","office":0,"home":0,"baladiat":["Naama","Ain Ben Khelil","Ain Sefra","Asla","Djenienne Bourezg","El Biodh","Kasdir","Mekmen Ben Amar","Mecheria","Moghrar","Sfissifa","Tiout"],"offices":[]},"ain_temouchent":{"name":"عين تموشنت Ain Temouchent 46","matricule":"46","office":0,"home":0,"baladiat":["Ain Temouchent","Aghlal","Ain El Arbaa","Ain Kihal","Ain Tolba","Aoubellil","Beni Saf","Bouzedjar","Chaabat El Leham","Chentouf","El Amria","El Maleh","El Messaid","Emir Abdelkader","Hammam Bouhadjar","Hassasna","Hassi El Ghella","Oued Berkèche","Oued Sabah","Ouled Boudjemaa","Ouled Kihal","Oulhaça El Gheraba","Sidi Ben Adda","Sidi Boumedienne","Sidi Ouriache","Sidi Safi","Tamzoura","Terga"],"offices":[]},"ghardaia":{"name":"غرداية Ghardaia 47","matricule":"47","office":0,"home":0,"baladiat":["Ghardaia","Berriane","Bounoura","Dhayet Bendhahoua","El Atteuf","El Guerrara","Mansoura","Metlili","Sebseb","Zelfana"],"offices":[]},"relizane":{"name":"غليزان Relizane 48","matricule":"48","office":0,"home":0,"baladiat":["Relizane","Ain Rahma","Ain Tarek","Ammi Moussa","Belassel Bouzegza","Ben Daoud","Beni Dergoun","Beni Zentis","Dar Ben Abdellah","Djidiouia","El Guettar","El Hammadna","El Hassi","El Matmar","El Ouldja","Had Echkalla","Hamri","Kalaa","Lahlef","Mazouna","Mediouna","Mendes","Merdja Sidi Abed","Ouarizane","Oued El Djemaa","Oued Essalem","Oued Rhiou","Ouled Aiche","Ouled Sidi Mihoub","Ramka","Sidi Khettab","Sidi Lazreg","Sidi Mhamed Benaouda","Sidi M'hamed Benali","Sidi Saada","Souk El Had","Yellel","Zemmora"],"offices":[]},"timimoun":{"name":"تيميمون Timimoun 49","matricule":"49","office":0,"home":0,"baladiat":["Timimoun","Ouled Aissa","Ouled Said","Tinerkouk"],"offices":[]},"bordj_baji_mokhtar":{"name":"برج باجي مختار Bordj Badji Mokhtar 50","matricule":"50","office":0,"home":0,"baladiat":["Bordj Badji Mokhtar","Timiaouine"],"offices":[]},"ouled_djellal":{"name":"أولاد جلال Ouled Djellal 51","matricule":"51","office":0,"home":0,"baladiat":["Ouled Djellal","Ech Chaïba","Doucen","Ras El Miaad","Sidi Khaled"],"offices":[]},"beni_abbes":{"name":"بني عباس Beni Abbes 52","matricule":"52","office":0,"home":0,"baladiat":["Beni Abbes","Beni Ikhlef","El Ouata","Igli","Kerzaz","Ksabi","Ouled Khoudir","Tabelbala","Tamtert","Timoudi"],"offices":[]},"in_salah":{"name":"عين صالح In Salah 53","matricule":"53","office":0,"home":0,"baladiat":["In Salah","Foggaret Ezzoua","In Ghar"],"offices":[]},"in_guezzam":{"name":"عين قزام In Guezzam 54","matricule":"54","office":0,"home":0,"baladiat":["In Guezzam","Tin Zouatine"],"offices":[]},"touggourt":{"name":"تقرت Touggourt 55","matricule":"55","office":0,"home":0,"baladiat":["Touggourt","Benaceur","Bled El Abed","El Alia","El Hadjira","M'ghaier","Moggar","Nezla","Sidi Slimane","Tebesbest","Temacine","Zaouia El Abidia"],"offices":[]},"djanet":{"name":"جانت Djanet 56","matricule":"56","office":0,"home":0,"baladiat":["Djanet","Bordj El Haouas"],"offices":[]},"el_meghaier":{"name":"المغير El Meghaier 57","matricule":"57","office":0,"home":0,"baladiat":["El Mghair","Djamaa","El Mhara","Oum Touyour","Sidi Amrane","Sidi Khelil","Still","Tenedla"],"offices":[]},"el_meniaa":{"name":"المنيعة El Meniaa 58","matricule":"58","office":0,"home":0,"baladiat":["El Meniaa","Hassi El Gara","Hassi Fehal"],"offices":[]}};
@@ -330,17 +399,10 @@ window.startLanding = function () {
   var $ = function (id) { return document.getElementById(id); };
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
-  /* ─── بيكسل فيسبوك (التهيئة) ─── */
-  var FB = (C.FB_PIXEL_ID || '').trim();
-  if (FB) {
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
-    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    try { fbq('init', FB); fbq('track', 'PageView'); } catch(e){}
-  }
-  function fb(ev, data){ if(FB && typeof fbq!=='undefined'){ try{ data?fbq('track',ev,data):fbq('track',ev); }catch(e){} } }
+  /* ─── البيكسلات (عدّة بيكسلات: فيسبوك + تيك توك) ─── */
+  var pixList = (C.pixels && C.pixels.length) ? C.pixels : (C.FB_PIXEL_ID ? [{ type: 'facebook', id: C.FB_PIXEL_ID }] : []);
+  if (window.PixelKit) window.PixelKit.init(pixList);
+  function fb(ev, data) { if (window.PixelKit) window.PixelKit.track(ev, data); }
 
   /* ─── الألوان ─── */
   var rs = document.documentElement.style;
@@ -350,7 +412,7 @@ window.startLanding = function () {
   rs.setProperty('--page', C.colors.page_bg);
 
   var cur = C.currency;
-  function money(n){ n = Math.round(n||0); return '\u2066' + n + ' ' + cur + '\u2069'; }
+  function money(n){ return Math.round(n||0) + ' ' + cur; }
 
   var state = { delivery: 'office', qty: 1, variants: {}, _sub:0, _del:0, _tot:0, _unit:C.price };
 
@@ -649,22 +711,65 @@ window.startLanding = function () {
       status: 'جديد'
     };
 
-    // منع إرسال السلة المتروكة بعد طلب حقيقي
-    orderSent=true; if(abandonTimer) clearTimeout(abandonTimer);
-
-    // أحداث البيكسل قبل التحويل
-    fb('AddToCart'); fb('InitiateCheckout');
-
-    var btn=$('submitBtn'); btn.disabled=true; btn.textContent='⏳ جارٍ الإرسال...';
+    var btn=$('submitBtn'); btn.disabled=true; btn.textContent='⏳ جارٍ التحقّق...';
 
     function go(){
-      // الانتقال إلى صفحة الشكر (تُطلق فيها Purchase + CompleteRegistration)
+      // منع إرسال السلة المتروكة بعد طلب حقيقي
+      orderSent=true; if(abandonTimer) clearTimeout(abandonTimer);
+      fb('AddToCart'); fb('InitiateCheckout');
       location.href = 'thanks.html?id='+encodeURIComponent(oid)+'&total='+encodeURIComponent(state._tot)+'&cur='+encodeURIComponent(cur);
     }
     function fail(){ m.className='e'; m.textContent='⚠️ تعذّر إرسال الطلب، تحقّق من الاتصال وحاول مجدداً'; btn.disabled=false; btn.textContent=C.txt_submit+' 🚀'; }
+    function blocked(){ m.className='e'; m.textContent='⚠️ لقد قمت بطلب مؤخراً. لا يمكن تكرار الطلب الآن، تواصل معنا إن احتجت.'; btn.disabled=false; btn.textContent=C.txt_submit+' 🚀'; }
 
-    if (!C.SHEET_URL) { console.warn('SHEET_URL فارغ — لم يُرسل الطلب فعلياً.'); console.log('الطلب:', order); setTimeout(go, 400); return; }
-    fetch(C.SHEET_URL, { method:'POST', mode:'no-cors', body: JSON.stringify(order) }).then(go).catch(fail);
+    function send(){
+      btn.textContent='⏳ جارٍ الإرسال...';
+      if (!C.SHEET_URL) { console.warn('SHEET_URL فارغ — لم يُرسل الطلب فعلياً.'); console.log('الطلب:', order); setTimeout(go, 400); return; }
+      fetch(C.SHEET_URL, { method:'POST', mode:'no-cors', body: JSON.stringify(order) }).then(go).catch(fail);
+    }
+
+    // الحماية من الطلبات المكرّرة (هاتف/IP/وقت) قبل الإرسال
+    guardCheck(val('f_phone')).then(function(g){ if(g && g.blocked){ blocked(); } else { send(); } });
+  }
+
+  /* ─── الحماية: تجزئة + فحص عبر Supabase ─── */
+  function sha256hex(str){
+    if (window.crypto && crypto.subtle && location.protocol==='https:') {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h=0; for (var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return Promise.resolve('h'+h.toString(16));
+  }
+  function localBlocked(key, hours){
+    try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); var t=m[key]; if(t && (Date.now()-t)<hours*3600000) return true; }catch(e){} return false;
+  }
+  function localRecord(key){ try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); m[key]=Date.now(); localStorage.setItem('lp_guard', JSON.stringify(m)); }catch(e){} }
+  function guardCheck(phone){
+    if (!C.order_guard_enabled) return Promise.resolve({blocked:false});
+    var hours = C.order_guard_hours || 24;
+    // فحص سريع على نفس الجهاز
+    if (C.order_guard_phone && localBlocked('p'+phone, hours)) return Promise.resolve({blocked:true});
+    var U=(window.SUPABASE_URL||'').replace(/\/+$/,''), K=window.SUPABASE_ANON_KEY||'';
+    if (!U || !K) { if(C.order_guard_phone) localRecord('p'+phone); return Promise.resolve({blocked:false}); }
+    var since = new Date(Date.now()-hours*3600000).toISOString();
+    var H={ apikey:K, Authorization:'Bearer '+K, 'Content-Type':'application/json' };
+    var getIP = C.order_guard_ip ? fetch('https://api.ipify.org?format=json').then(function(r){return r.json();}).then(function(d){return d.ip;}).catch(function(){return '';}) : Promise.resolve('');
+    return getIP.then(function(ip){
+      return Promise.all([ C.order_guard_phone?sha256hex('p:'+phone):Promise.resolve(''), (C.order_guard_ip&&ip)?sha256hex('i:'+ip):Promise.resolve('') ]).then(function(hs){
+        var ph=hs[0], ih=hs[1], ors=[];
+        if (ph) ors.push('phone_hash.eq.'+ph);
+        if (ih) ors.push('ip_hash.eq.'+ih);
+        if (!ors.length) return {blocked:false};
+        var url=U+'/rest/v1/order_guard?created_at=gte.'+encodeURIComponent(since)+'&or=('+ors.join(',')+')&select=id&limit=1';
+        return fetch(url,{headers:H}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
+          if (rows && rows.length) return {blocked:true};
+          try{ fetch(U+'/rest/v1/order_guard',{method:'POST',headers:H,body:JSON.stringify({phone_hash:ph||null, ip_hash:ih||null})}); }catch(e){}
+          if (C.order_guard_phone) localRecord('p'+phone);
+          return {blocked:false};
+        }).catch(function(){ if(C.order_guard_phone) localRecord('p'+phone); return {blocked:false}; });
+      });
+    });
   }
 
   $('submitBtn').addEventListener('click', submitOrder);

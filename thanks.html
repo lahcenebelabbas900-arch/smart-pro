@@ -10,35 +10,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
-<!-- ============================================================
-     ⚙️ بيكسل فيسبوك — ضع نفس رقم Pixel ID الموجود في index.html
-     اتركه فارغاً لتعطيله.
-     ============================================================ -->
-<script>
-  var FB_PIXEL_ID = ""; // ← ضع رقم البيكسل هنا (نفس index.html)
-</script>
-
 <style>
-  *{box-sizing:border-box;margin:0}
-  body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.8}
-  .card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;max-width:460px;width:100%;
-    padding:40px 26px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
-  .ic{width:92px;height:92px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;
-    justify-content:center;font-size:52px;margin:0 auto 18px;animation:pop .5s ease}
-  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-  h1{font-size:25px;font-weight:900;color:#16a34a;margin-bottom:8px}
-  p{color:#475569;font-size:16px;margin:4px 0}
-  .box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:22px 0}
-  .box .row{display:flex;justify-content:space-between;font-size:15px;padding:5px 0}
-  .box .row b{font-weight:800}
-  .box .tot{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:10px;font-size:18px;font-weight:900}
-  .box .tot b{color:#dc2626;direction:ltr}
-  .oid{display:inline-block;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
-    font-weight:800;padding:7px 16px;border-radius:20px;font-size:14px;margin-top:6px}
-  .hint{color:#64748b;font-size:14px;margin-top:20px}
-  .btn{display:inline-block;margin-top:22px;background:#22c55e;color:#fff;text-decoration:none;
-    font-weight:900;font-size:16px;padding:14px 30px;border-radius:13px;box-shadow:0 8px 20px rgba(22,163,74,.28)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.8}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;max-width:460px;width:100%;padding:40px 26px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+.ic{width:92px;height:92px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:52px;margin:0 auto 18px;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+h1{font-size:25px;font-weight:900;color:#16a34a;margin-bottom:8px}
+p{color:#475569;font-size:16px;margin:4px 0}
+.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:22px 0}
+.box .row{display:flex;justify-content:space-between;font-size:18px;font-weight:900}
+.box .row b{color:#dc2626;direction:ltr}
+.oid{display:inline-block;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-weight:800;padding:7px 16px;border-radius:20px;font-size:14px;margin-top:6px}
+.btn{display:inline-block;margin-top:22px;background:#22c55e;color:#fff;text-decoration:none;font-weight:900;font-size:16px;padding:14px 30px;border-radius:13px;box-shadow:0 8px 20px rgba(22,163,74,.28)}
 </style>
 </head>
 <body>
@@ -47,38 +31,204 @@
     <h1>تم استلام طلبك بنجاح!</h1>
     <p>شكراً لك، سنتصل بك قريباً لتأكيد الطلب.</p>
     <p>الدفع عند الاستلام 🚚</p>
-
-    <div class="box">
-      <div class="row tot"><span>المبلغ الإجمالي</span><b id="total">—</b></div>
-    </div>
-
+    <div class="box"><div class="row"><span>المبلغ الإجمالي</span><b id="total">—</b></div></div>
     <span class="oid" id="oid"></span>
-    <p class="hint">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
-
-    <a class="btn" href="index.html">⟵ العودة للصفحة</a>
+    <p style="color:#64748b;font-size:14px;margin-top:20px">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
+    <a class="btn" href="index.html">⟵ العودة للمتجر</a>
   </div>
-
 <script>
-  // قراءة بيانات الطلب من الرابط
+/* ============================================================
+   ⚙️ إعدادات افتراضية (احتياطية) + مفاتيح Supabase
+   بعد الربط، كل شيء يُدار من لوحة التحكم admin.html
+   ============================================================ */
+
+/* ─── Supabase (Project Settings ← API) ─── */
+window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
+
+/* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
+window.STORE_DEFAULT = {
+  store_name: "متجري",
+  logo: "",          // شعار المتجر (يُرفع من اللوحة — يظهر في الأعلى بالمنتصف)
+  currency: "دج",
+
+  /* الربط */
+  SHEET_URL: "",
+  SHEET_SECRET: "",
+  FB_PIXEL_ID: "",          // (قديم) يُستعمل إن كانت قائمة pixels فارغة
+  pixels: [],               // عدّة بيكسلات: [{type:"facebook",id:"..."},{type:"tiktok",id:"..."}]
+
+  /* الحقول */
+  fields: {
+    name:    { show: 1, req: 1 },
+    phone:   { show: 1, req: 1 },
+    wilaya:  { show: 1, req: 1 },
+    baladia: { show: 1, req: 1 },
+    address: { show: 1, req: 0 },
+    qty:     { show: 1, req: 0 }
+  },
+
+  /* التوصيل */
+  free_delivery: 0,
+  hide_baladia_for_office: 1,
+  phone_prefixes: ["5", "6", "7"],
+  delivery_default: { office: 400, home: 600 },
+  delivery_prices: {},
+
+  /* السلة المتروكة */
+  abandoned_cart: 1,
+  abandon_delay: 25,
+
+  /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
+  order_guard_enabled: 1,     // تفعيل الحماية
+  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
+  order_guard_ip: 1,          // منع تكرار نفس عنوان IP
+
+  /* النصوص */
+  txt_form_title:   "للطلب، يُرجى ملء الاستمارة 🚚",
+  txt_form_sub:     "أدخل معلوماتك وسنتصل بك لتأكيد الطلب — الدفع عند الاستلام",
+  txt_delivery_lbl: "اختيار مكان التوصيل 🚚",
+  txt_summary:      "🛒 ملخص الطلب",
+  txt_submit:       "اطلب الآن",
+
+  /* الألوان */
+  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" },
+
+  /* صفحة «من نحن» */
+  about_text: "نحن متجر إلكتروني نقدّم منتجات عالية الجودة مع خدمة الدفع عند الاستلام في جميع ولايات الوطن. هدفنا رضاكم وثقتكم.",
+
+  /* صفحة «اتصل بنا» */
+  contact_text: "يسعدنا تواصلك معنا لأي استفسار أو طلب.",
+  contact_phone: "",
+  contact_whatsapp: "",
+  contact_email: "",
+  contact_address: ""
+};
+
+/* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
+window.PRODUCTS_DEFAULT = [
+  {
+    id: "demo-1", sort: 1, active: true,
+    product_name: "أناقة لا تزول",
+    price: 2500, old_price: 3500,
+    images: ["1.webp", "2.webp", "3.webp"],
+    long_desc: "معطف طويل كلاسيكي مع طقم شتوي راقٍ من أجود الخامات.\nالدفع عند الاستلام في جميع ولايات الوطن.",
+    offers_enabled: 1,
+    offers: [
+      { name: "قطعة واحدة",          price: 2500, badge: "" },
+      { name: "قطعتان + خصم",        price: 4500, badge: "الأكثر طلباً" },
+      { name: "3 قطع + توصيل مجاني", price: 6000, badge: "أفضل قيمة" }
+    ],
+    variants_enabled: 1,
+    variants: [{ name: "المقاس", options: ["S", "M", "L", "XL", "XXL|200"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-2", sort: 2, active: true,
+    product_name: "طقم شتوي راقٍ",
+    price: 3200, old_price: 4200,
+    images: ["3.webp", "2.webp"],
+    long_desc: "طقم شتوي أنيق ودافئ بخامات عالية الجودة.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [
+      { name: "قطعة واحدة", price: 3200, badge: "" },
+      { name: "قطعتان",     price: 6000, badge: "توفير" }
+    ],
+    variants_enabled: 1,
+    variants: [{ name: "اللون", options: ["أسود", "رمادي", "بيج"], required: 1, multiple: 0 }]
+  }
+];
+
+</script>
+<script>
+/* ============================================================
+   PixelKit — دعم عدّة بيكسلات (فيسبوك + تيك توك) معاً
+   pixels = [{type:'facebook', id:'...'}, {type:'tiktok', id:'...'}, ...]
+   ============================================================ */
+window.PixelKit = (function () {
+  var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0;
+
+  function loadFB(ids) {
+    if (!ids.length) return;
+    if (!window.fbq) {
+      !function (f, b, e, v, n, t, s) {
+        if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
+        if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
+      }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    }
+    ids.forEach(function (id) { try { fbq('init', id); } catch (e) {} });
+    try { fbq('track', 'PageView'); } catch (e) {}
+    fbReady = true;
+  }
+
+  function loadTT(ids) {
+    if (!ids.length) return;
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+      ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+      ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+      for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+      ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e };
+      ttq.load = function (e, n) { var r = "https://analytics.tiktok.com/i18n/pixel/events.js"; ttq._i = ttq._i || {}, ttq._i[e] = [], ttq._i[e]._u = r, ttq._t = ttq._t || {}, ttq._t[e] = +new Date, ttq._o = ttq._o || {}, ttq._o[e] = n || {}; var o = d.createElement("script"); o.type = "text/javascript", o.async = !0, o.src = r + "?sdkid=" + e + "&lib=" + t; var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(o, a) };
+    }(window, document, 'ttq');
+    ids.forEach(function (id) { try { ttq.load(id); } catch (e) {} });
+    try { ttq.page(); } catch (e) {}
+    ttReady = true;
+  }
+
+  // ربط أسماء أحداث تيك توك
+  function ttName(ev) {
+    return { Lead: 'Contact', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout',
+             Purchase: 'CompletePayment', CompleteRegistration: 'CompleteRegistration' }[ev] || null;
+  }
+
+  return {
+    init: function (pixels) {
+      var fb = [], tt = [];
+      (pixels || []).forEach(function (p) {
+        var id = String((p && p.id) || '').trim(); if (!id) return;
+        if ((p.type || 'facebook') === 'tiktok') tt.push(id); else fb.push(id);
+      });
+      fbCount = fb.length; ttCount = tt.length;
+      loadFB(fb); loadTT(tt);
+    },
+    hasAny: function () { return fbCount > 0 || ttCount > 0; },
+    track: function (ev, data) {
+      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, data) : fbq('track', ev); } catch (e) {} }
+      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, data) : ttq.track(tn); } catch (e) {} } }
+    }
+  };
+})();
+
+</script>
+<script>
+/* صفحة الشكر: تعرض تفاصيل الطلب وتُطلق Purchase + CompleteRegistration على كل البيكسلات */
+(function () {
   var q = new URLSearchParams(location.search);
   var total = parseFloat(q.get('total') || '0') || 0;
-  var cur   = q.get('cur') || 'دج';
-  var id    = q.get('id') || '';
-  document.getElementById('total').textContent = '\u2066' + Math.round(total) + ' ' + cur + '\u2069';
-  document.getElementById('oid').textContent = id ? ('رقم الطلب: ' + id) : '';
+  var cur = q.get('cur') || 'دج';
+  var id = q.get('id') || '';
+  var tEl = document.getElementById('total'); if (tEl) tEl.textContent = Math.round(total) + ' ' + cur;
+  var oEl = document.getElementById('oid'); if (oEl) oEl.textContent = id ? ('رقم الطلب: ' + id) : '';
 
-  // بيكسل فيسبوك: Purchase + CompleteRegistration (يقرأها فيسبوك كتحويل)
-  if (FB_PIXEL_ID) {
-    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
-    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', FB_PIXEL_ID);
-    fbq('track', 'PageView');
-    fbq('track', 'Purchase', { value: total, currency: 'DZD' });
-    fbq('track', 'CompleteRegistration');
+  function fire(S) {
+    var list = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
+    if (!window.PixelKit || !list.length) return;
+    window.PixelKit.init(list);
+    window.PixelKit.track('Purchase', { value: total, currency: 'DZD' });
+    window.PixelKit.track('CompleteRegistration');
   }
+
+  var U = (window.SUPABASE_URL || '').replace(/\/+$/, ''), K = window.SUPABASE_ANON_KEY || '';
+  var DEF = window.STORE_DEFAULT || {};
+  if (!U || !K) { fire(DEF); return; }
+  fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rows) { fire((rows && rows[0] && rows[0].data && Object.keys(rows[0].data).length) ? rows[0].data : DEF); })
+    .catch(function () { fire(DEF); });
+})();
+
 </script>
 </body>
 </html>
