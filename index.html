@@ -177,7 +177,7 @@ window.CONFIG = {
   /* ─── 1) ربط Google Sheets ───
      الصق رابط تطبيق الويب (ينتهي بـ /exec). اتركه فارغاً للتجربة. */
   SHEET_URL:    "",
-  SHEET_SECRET: "CHANGE_ME_123",   // نفس المفتاح داخل سكربت قوقل
+  SHEET_SECRET: "",   // اتركه فارغاً (أبسط وأضمن). إن استعملته، يجب أن يطابق SECRET داخل سكربت قوقل
 
   /* ─── 2) بيكسل فيسبوك ───
      ضع رقم البيكسل (Pixel ID) من Facebook Events Manager.
@@ -221,9 +221,21 @@ window.CONFIG = {
   ],
 
   /* ─── 7) التوصيل ─── */
-  free_delivery: 0,
+  free_delivery: 0,                 // 1 = التوصيل مجاني لكل الولايات
   hide_baladia_for_office: 1,
   phone_prefixes: ["5", "6", "7"],
+
+  /* أسعار التوصيل:
+     - delivery_default = السعر الافتراضي لكل الولايات (مكتب / منزل).
+     - delivery_prices  = تخصيص ولايات معيّنة حسب رقمها (المفتاح = رقم الولاية).
+       أمثلة الأرقام: 16=الجزائر، 31=وهران، 25=قسنطينة، 19=سطيف...
+       أزِل علامة // لتفعيل السطر وعدّل القيم. أي ولاية غير مذكورة تأخذ الافتراضي. */
+  delivery_default: { office: 400, home: 600 },
+  delivery_prices: {
+    // "16": { office: 350, home: 500 },   // الجزائر
+    // "31": { office: 400, home: 650 },   // وهران
+    // "06": { office: 500, home: 800 },   // بجاية
+  },
 
   /* ─── 8) النصوص ─── */
   txt_form_title:   "للطلب، يُرجى ملء الاستمارة 🚚",
@@ -232,7 +244,14 @@ window.CONFIG = {
   txt_summary:      "🛒 ملخص الطلب",
   txt_submit:       "اطلب الآن",
 
-  /* ─── 9) ألوان الاستمارة وزر الطلب ─── */
+  /* ─── 9) السلة المتروكة ───
+     يرسل بيانات العميل الذي أدخل هاتفاً صحيحاً ثم غادر دون إكمال الطلب،
+     لتتصل به لاحقاً. يظهر في الشيت بحالة «سلة متروكة».
+     abandon_delay = عدد الثواني قبل الإرسال بعد إدخال الهاتف. */
+  abandoned_cart: 1,
+  abandon_delay: 25,
+
+  /* ─── 10) ألوان الاستمارة وزر الطلب ─── */
   colors: {
     primary: "#16a34a",   // لون التحديد (العرض/المقاس/التوصيل المختار)
     button:  "#22c55e",   // لون زر «اطلب الآن»
@@ -440,7 +459,17 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       el.classList.add('on'); state.delivery = el.dataset.t; onDelivery(); recalc();
     });
   });
-  function delCost(){ if(C.free_delivery)return 0; var w=curW(); if(!w)return 0; return state.delivery==='home'?(w.home||0):(w.office||0); }
+  // سعر التوصيل: الافتراضي من الإعدادات، مع تخصيص حسب رقم الولاية
+  function wPrices(){
+    var w=curW(); if(!w) return null;
+    var def = C.delivery_default || {office:0,home:0};
+    var ov  = (C.delivery_prices||{})[w.matricule];
+    return {
+      office: (ov && ov.office!=null) ? ov.office : (w.office || def.office || 0),
+      home:   (ov && ov.home!=null)   ? ov.home   : (w.home   || def.home   || 0)
+    };
+  }
+  function delCost(){ if(C.free_delivery)return 0; var pr=wPrices(); if(!pr)return 0; return state.delivery==='home'?pr.home:pr.office; }
   function onDelivery(){
     var w=curW(), offW=$('officeWrap'), balW=$('baladiaWrap'), offSel=$('f_office');
     if (offW) {
@@ -460,19 +489,57 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       bal.innerHTML = '<option value="">— اختر البلدية —</option>';
       if (w && w.baladiat) w.baladiat.forEach(function (bn) { var o=document.createElement('option'); o.value=bn; o.textContent=bn; bal.appendChild(o); });
     }
-    var dpo=$('dp_office'), dph=$('dp_home');
-    if (w) { dpo.textContent=C.free_delivery?'مجاني':money(w.office||0); dph.textContent=C.free_delivery?'مجاني':money(w.home||0); }
+    var dpo=$('dp_office'), dph=$('dp_home'), pr=wPrices();
+    if (pr) { dpo.textContent=C.free_delivery?'مجاني':money(pr.office); dph.textContent=C.free_delivery?'مجاني':money(pr.home); }
     else { dpo.textContent='—'; dph.textContent='—'; }
-    onDelivery(); recalc();
+    onDelivery(); recalc(); maybeAbandon();
   });
 
-  // الهاتف + حدث Lead
+  // الهاتف + حدث Lead + السلة المتروكة
   var phEl = $('f_phone'), leadFired=false;
   function phoneOK(v){ v=(v||'').replace(/\s/g,''); var p=(C.phone_prefixes||['5','6','7']).join(''); return new RegExp('^(0['+p+']\\d{8}|213['+p+']\\d{8})$').test(v); }
   if (phEl) phEl.addEventListener('input', function(){
     this.value=this.value.replace(/[^\d]/g,'');
-    if(!leadFired && phoneOK(this.value)){ leadFired=true; fb('Lead'); }
+    if(phoneOK(this.value)){ if(!leadFired){ leadFired=true; fb('Lead'); } maybeAbandon(); }
   });
+
+  /* ─── السلة المتروكة ─── */
+  var orderSent=false, abandonSent=false, abandonTimer=null;
+  function abandonData(){
+    return {
+      secret: C.SHEET_SECRET || '', id: 'AB'+Date.now(),
+      created_at: new Date().toLocaleString('sv-SE'),
+      product: C.product_name,
+      name: val('f_name'), phone: val('f_phone'),
+      wilaya: wName(), baladia: val('f_baladia'), office: val('f_office'), address: val('f_address'),
+      qty: offersOn?1:state.qty, offer_name: (document.querySelector('#offers .offer.on')||{dataset:{}}).dataset.name||'',
+      variants: Object.keys(state.variants).map(function(k){return k+': '+state.variants[k];}).join(' | '),
+      unit_price: state._unit, delivery_type: state.delivery==='home'?'منزل':'مكتب',
+      delivery_cost: state._del, total: state._tot,
+      source: new URLSearchParams(location.search).get('utm_source') || 'صفحة الهبوط',
+      status: 'سلة متروكة'
+    };
+  }
+  function sendAbandon(){
+    if(!C.abandoned_cart || abandonSent || orderSent) return;
+    if(!phEl || !phoneOK(phEl.value)) return;
+    if(!C.SHEET_URL){ console.log('سلة متروكة (تجربة):', abandonData()); abandonSent=true; return; }
+    abandonSent=true;
+    try{
+      var body=JSON.stringify(abandonData());
+      if(navigator.sendBeacon) navigator.sendBeacon(C.SHEET_URL, new Blob([body],{type:'text/plain'}));
+      else fetch(C.SHEET_URL,{method:'POST',mode:'no-cors',body:body,keepalive:true});
+    }catch(e){}
+  }
+  function maybeAbandon(){
+    if(!C.abandoned_cart || abandonSent || orderSent) return;
+    if(!phEl || !phoneOK(phEl.value)) return;
+    if(abandonTimer) clearTimeout(abandonTimer);
+    abandonTimer=setTimeout(sendAbandon, Math.max(0,(C.abandon_delay||20))*1000);
+  }
+  // عند مغادرة الصفحة نرسل فوراً (إن لم يُكمل الطلب)
+  addEventListener('pagehide', sendAbandon);
+  addEventListener('beforeunload', sendAbandon);
 
   // الملخّص
   function recalc(){
@@ -533,6 +600,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       source: new URLSearchParams(location.search).get('utm_source') || 'صفحة الهبوط',
       status: 'جديد'
     };
+
+    // منع إرسال السلة المتروكة بعد طلب حقيقي
+    orderSent=true; if(abandonTimer) clearTimeout(abandonTimer);
 
     // أحداث البيكسل قبل التحويل
     fb('AddToCart'); fb('InitiateCheckout');
