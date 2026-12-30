@@ -158,7 +158,17 @@ window.STORE_DEFAULT = {
   txt_submit:       "اطلب الآن",
 
   /* الألوان */
-  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" }
+  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" },
+
+  /* صفحة «من نحن» */
+  about_text: "نحن متجر إلكتروني نقدّم منتجات عالية الجودة مع خدمة الدفع عند الاستلام في جميع ولايات الوطن. هدفنا رضاكم وثقتكم.",
+
+  /* صفحة «اتصل بنا» */
+  contact_text: "يسعدنا تواصلك معنا لأي استفسار أو طلب.",
+  contact_phone: "",
+  contact_whatsapp: "",
+  contact_email: "",
+  contact_address: ""
 };
 
 /* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
@@ -267,7 +277,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
       + '<h2 style="font-size:17px;font-weight:900">المنتجات (' + products.length + ')</h2>'
       + '<button class="btn" id="newProduct">➕ منتج جديد</button></div>';
-    if (!products.length) h += '<p class="muted">لا توجد منتجات. اضغط «منتج جديد».</p>';
+    if (!products.length) h += '<p class="muted">لا توجد منتجات. اضغط «منتج جديد»، أو استورد المنتجات التجريبية:</p>'
+      + '<button class="btn sec" id="importDefaults" style="margin-bottom:14px">📦 استيراد المنتجات الافتراضية</button>';
     products.forEach(function (p) {
       var d = p.data || {};
       var img = (d.images && d.images[0]) || '';
@@ -281,8 +292,23 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     });
     $('#adminBody').innerHTML = h;
     $('#newProduct').addEventListener('click', function () { editProduct(null); });
+    if ($('#importDefaults')) $('#importDefaults').addEventListener('click', importDefaults);
     document.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { editProduct(b.getAttribute('data-edit')); }); });
     document.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { delProduct(b.getAttribute('data-del')); }); });
+  }
+
+  function importDefaults() {
+    var defs = window.PRODUCTS_DEFAULT || [];
+    if (!defs.length) return;
+    var rows = defs.map(function (p) {
+      var d = Object.assign({}, p); delete d.id; delete d.sort; delete d.active;
+      return { sort: p.sort || 0, active: p.active !== false, data: d };
+    });
+    $('#importDefaults').disabled = true;
+    sb.from('products').insert(rows).then(function (res) {
+      if (res.error) { toast('تعذّر الاستيراد: ' + res.error.message, true); $('#importDefaults').disabled = false; return; }
+      toast('📦 تم استيراد المنتجات'); loadProducts();
+    });
   }
 
   function delProduct(id) {
@@ -384,6 +410,10 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<p class="muted">السعر الافتراضي:</p><div class="grid2">' + fNum('للمكتب', 's_doff', dd.office) + fNum('للمنزل', 's_dhome', dd.home) + '</div>'
       + '<p class="muted">تخصيص ولايات (اختياري):</p><div id="ovList"></div><button type="button" class="btn sec sm" id="addOv">➕ إضافة ولاية</button>');
     H += sec('السلة المتروكة', '<label class="chk"><input type="checkbox" id="s_abandon" ' + (c.abandoned_cart?'checked':'') + '> تفعيل السلة المتروكة</label>' + fNum('ثواني الانتظار', 's_adelay', c.abandon_delay));
+    H += sec('صفحة «من نحن»', fArea('نص الصفحة', 's_about', c.about_text));
+    H += sec('صفحة «اتصل بنا»', fText('نص تمهيدي', 's_ctext', c.contact_text)
+      + '<div class="grid2">' + fText('الهاتف', 's_cphone', c.contact_phone) + fText('واتساب (مع رمز الدولة)', 's_cwa', c.contact_whatsapp) + '</div>'
+      + '<div class="grid2">' + fText('البريد الإلكتروني', 's_cmail', c.contact_email) + fText('العنوان', 's_caddr', c.contact_address) + '</div>');
     $('#adminBody').innerHTML = H;
     var ov = c.delivery_prices || {};
     Object.keys(ov).forEach(function (mk) { addOverride(mk, ov[mk]); });
@@ -402,6 +432,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.delivery_prices = {};
     document.querySelectorAll('.ov-row').forEach(function (r) { var m = r.querySelector('.ov-w').value; if (!m) return; c.delivery_prices[m] = { office: parseFloat(r.querySelector('.ov-office').value)||0, home: parseFloat(r.querySelector('.ov-home').value)||0 }; });
     c.abandoned_cart = $('#s_abandon').checked?1:0; c.abandon_delay = num('s_adelay');
+    c.about_text = $('#s_about').value;
+    c.contact_text = val('s_ctext'); c.contact_phone = val('s_cphone'); c.contact_whatsapp = val('s_cwa');
+    c.contact_email = val('s_cmail'); c.contact_address = val('s_caddr');
     $('#saveStore').disabled = true;
     sb.from('settings').upsert({ id: 1, data: c, updated_at: new Date().toISOString() }).then(function (res) {
       $('#saveStore').disabled = false;

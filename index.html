@@ -28,6 +28,27 @@ body{
 img{max-width:100%;display:block}
 .container{max-width:640px;margin:0 auto;padding:0 14px}
 
+/* ─── التنقّل والتذييل ─── */
+.site-footer{margin-top:30px;border-top:1px solid var(--line);background:#fff;padding:18px 14px;
+  display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.site-footer a{color:#475569;text-decoration:none;font-weight:800;font-size:14px}
+.site-footer a:hover{color:var(--pri)}
+
+/* ─── صفحات من نحن / اتصل بنا ─── */
+.info-wrap{max-width:640px;margin:0 auto;padding:16px 16px 0}
+.info-wrap h1{font-size:24px;font-weight:900;margin:14px 0 14px;display:flex;align-items:center;gap:10px}
+.info-wrap h1 .bar{width:5px;height:26px;border-radius:6px;background:var(--pri)}
+.info-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;
+  font-size:15.5px;line-height:1.95;color:#334155;white-space:pre-line}
+.contact-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.contact-item{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit}
+.contact-item .ci-ic{width:44px;height:44px;border-radius:12px;background:#f0fdf4;display:flex;
+  align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.contact-item .ci-t{display:flex;flex-direction:column;min-width:0}
+.contact-item .ci-t b{font-size:13px;color:var(--mut);font-weight:700}
+.contact-item .ci-t span{font-weight:800;font-size:15px;direction:ltr;text-align:right;word-break:break-word}
+
 /* ─── الصفحة الرئيسية (بطاقات المنتجات) ─── */
 .store-head{text-align:center;padding:28px 14px 6px}
 .store-head h1{font-size:26px;font-weight:900;margin:0}
@@ -170,6 +191,11 @@ img{max-width:100%;display:block}
 <body>
   <header class="store-head"><h1 id="storeName"></h1></header>
   <div class="grid" id="grid"></div>
+  <footer class="site-footer">
+    <a href="index.html">الرئيسية</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">اتصل بنا</a>
+  </footer>
 <script>
 /* ============================================================
    ⚙️ إعدادات افتراضية (احتياطية) + مفاتيح Supabase
@@ -219,7 +245,17 @@ window.STORE_DEFAULT = {
   txt_submit:       "اطلب الآن",
 
   /* الألوان */
-  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" }
+  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" },
+
+  /* صفحة «من نحن» */
+  about_text: "نحن متجر إلكتروني نقدّم منتجات عالية الجودة مع خدمة الدفع عند الاستلام في جميع ولايات الوطن. هدفنا رضاكم وثقتكم.",
+
+  /* صفحة «اتصل بنا» */
+  contact_text: "يسعدنا تواصلك معنا لأي استفسار أو طلب.",
+  contact_phone: "",
+  contact_whatsapp: "",
+  contact_email: "",
+  contact_address: ""
 };
 
 /* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
