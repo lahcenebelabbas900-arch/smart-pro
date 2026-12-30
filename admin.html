@@ -81,6 +81,17 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
 .pi-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pi-act a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
+/* شبكة صور المنتج */
+.img-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.img-grid .it{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f1f5f9}
+.img-grid .it img{width:100%;height:100%;object-fit:cover}
+.img-grid .it .x{position:absolute;top:2px;left:2px;background:rgba(220,38,38,.92);color:#fff;border:none;
+  border-radius:6px;width:20px;height:20px;cursor:pointer;font-weight:900;line-height:1;font-size:11px;padding:0}
+.img-grid .it .mv{position:absolute;bottom:2px;right:2px;background:rgba(15,23,42,.75);color:#fff;border:none;
+  border-radius:6px;width:20px;height:20px;cursor:pointer;font-size:12px;padding:0}
+.img-grid .it .main-tag{position:absolute;bottom:0;left:0;right:0;background:rgba(22,163,74,.9);color:#fff;
+  font-size:9px;font-weight:800;text-align:center;padding:1px}
+
 </style>
 </head>
 <body>
@@ -223,7 +234,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   var SD = window.STORE_DEFAULT || {};
   var W = window.WILAYAS || {};
   var URL = window.SUPABASE_URL || '', KEY = window.SUPABASE_ANON_KEY || '';
-  var sb = null, products = [], store = {};
+  var sb = null, products = [], store = {}, editorImages = [];
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function toast(m, err){ var t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); setTimeout(function(){t.className='toast';},2800); }
@@ -327,6 +338,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       offers_enabled:1, offers:[], variants_enabled:0, variants:[] };
     var active = p ? p.active : true;
     var sort = p ? (p.sort || 0) : (products.length + 1);
+    editorImages = (d.images || []).slice();
 
     var h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
       + '<h2 style="font-size:17px;font-weight:900">' + (id ? 'تعديل منتج' : 'منتج جديد') + '</h2>'
@@ -334,7 +346,10 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     h += '<div class="card" open><div class="body">'
       + fText('اسم المنتج', 'p_name', d.product_name)
       + '<div class="grid2">' + fNum('السعر', 'p_price', d.price) + fNum('السعر قبل التخفيض', 'p_old', d.old_price) + '</div>'
-      + fArea('الصور (رابط/اسم في كل سطر)', 'p_imgs', (d.images || []).join('\n'))
+      + '<label>صور المنتج</label><div id="prodImgs" class="img-grid"></div>'
+      + '<input type="file" id="p_img_file" accept="image/*" multiple>'
+      + '<p class="muted">اختر صورة أو أكثر من جهازك (تُضغط تلقائياً). الصورة الأولى هي الرئيسية.</p>'
+      + '<div style="display:flex;gap:6px"><input type="text" id="p_img_url" placeholder="أو الصق رابط صورة"><button type="button" class="btn sec sm" id="p_img_addurl">إضافة</button></div>'
       + fArea('وصف المنتج', 'p_desc', d.long_desc)
       + '<div class="grid2">' + fNum('الترتيب', 'p_sort', sort)
       + '<div><label>الحالة</label><label class="chk"><input type="checkbox" id="p_active" ' + (active ? 'checked' : '') + '> منتج مُفعّل (يظهر في المتجر)</label></div></div>'
@@ -351,16 +366,51 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     $('#adminBody').innerHTML = h;
     (d.offers || []).forEach(addOffer);
     (d.variants || []).forEach(addVariant);
+    renderProdImgs();
+    $('#p_img_file').addEventListener('change', function (e) { handleProdImgs(e.target.files); e.target.value = ''; });
+    $('#p_img_addurl').addEventListener('click', function () { var u = $('#p_img_url').value.trim(); if (u) { editorImages.push(u); $('#p_img_url').value = ''; renderProdImgs(); } });
     $('#backList').addEventListener('click', loadProducts);
     $('#addOffer').addEventListener('click', function () { addOffer({ name:'', price:0, badge:'' }); });
     $('#addVariant').addEventListener('click', function () { addVariant({ name:'', options:[], required:1, multiple:0 }); });
     $('#saveProduct').addEventListener('click', function () { saveProduct(id, sort); });
   }
 
+  function renderProdImgs() {
+    var box = $('#prodImgs'); if (!box) return;
+    box.innerHTML = editorImages.map(function (src, i) {
+      return '<div class="it"><img src="' + esc(src) + '">'
+        + '<button type="button" class="x" data-i="' + i + '">✕</button>'
+        + (i > 0 ? '<button type="button" class="mv" data-mv="' + i + '">↑</button>' : '')
+        + (i === 0 ? '<span class="main-tag">رئيسية</span>' : '') + '</div>';
+    }).join('');
+    box.querySelectorAll('.x').forEach(function (b) { b.addEventListener('click', function () { editorImages.splice(+b.getAttribute('data-i'), 1); renderProdImgs(); }); });
+    box.querySelectorAll('.mv').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-mv'); var t = editorImages[i-1]; editorImages[i-1] = editorImages[i]; editorImages[i] = t; renderProdImgs(); }); });
+  }
+  function handleProdImgs(files) {
+    Array.prototype.forEach.call(files, function (file) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var max = 820, w = img.width, h = img.height;
+          if (w > max) { h = Math.round(h * max / w); w = max; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          var data;
+          try { data = cv.toDataURL('image/webp', 0.75); if (data.indexOf('data:image/webp') !== 0) throw 0; }
+          catch (e) { try { data = cv.toDataURL('image/jpeg', 0.8); } catch (e2) { data = ev.target.result; } }
+          editorImages.push(data); renderProdImgs();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function saveProduct(id) {
     var data = {
       product_name: val('p_name'), price: num('p_price'), old_price: num('p_old'),
-      images: $('#p_imgs').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+      images: editorImages.slice(),
       long_desc: $('#p_desc').value,
       offers_enabled: $('#p_offers_en').checked ? 1 : 0, offers: [],
       variants_enabled: $('#p_vars_en').checked ? 1 : 0, variants: []
