@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أناقة لا تزول</title>
+<meta name="description" content="صفحة هبوط — الدفع عند الاستلام">
+<meta name="theme-color" content="#16a34a">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- الصور (تُبنى من الإعدادات) -->
+    <div class="lp-imgs" id="gallery"></div>
+
+    <!-- معلومات المنتج + الاستمارة -->
+    <div class="pinfo-form">
+      <h1 id="pName"></h1>
+      <div class="prow" id="pPrice"></div>
+
+      <div class="ofrm" id="ofrm">
+        <h3 id="formTitle"></h3>
+        <p class="sub" id="formSub"></p>
+        <!-- حقول الاستمارة تُبنى هنا -->
+        <div id="formFields"></div>
+      </div>
+    </div>
+
+    <!-- الوصف -->
+    <div class="prod-desc" id="descBox" style="display:none">
+      <h2><span class="bar"></span>تفاصيل المنتج</h2>
+      <div class="desc-body" id="descBody"></div>
+    </div>
+  </div>
+
+  <!-- الشريط الثابت -->
+  <div id="stickyBar" class="sticky-order">
+    <div class="so-info">
+      <span class="so-name" id="soName"></span>
+      <span class="so-price" id="soPrice"></span>
+    </div>
+    <button type="button" class="so-btn" id="soBtn">اطلب الآن 🛒</button>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/wilayas.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
