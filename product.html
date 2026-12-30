@@ -801,7 +801,15 @@ window.startLanding = function () {
     if (!U || !K) { if(C.order_guard_phone) localRecord('p'+phone, hours); return Promise.resolve({blocked:false}); }
     var since = new Date(Date.now()-hours*3600000).toISOString();
     var H={ apikey:K, Authorization:'Bearer '+K, 'Content-Type':'application/json' };
-    var getIP = C.order_guard_ip ? fetch('https://api.ipify.org?format=json').then(function(r){return r.json();}).then(function(d){return d.ip;}).catch(function(){return '';}) : Promise.resolve('');
+    var getIP = Promise.resolve('');
+    if (C.order_guard_ip) {
+      getIP = new Promise(function(resolve){
+        var to = setTimeout(function(){ resolve(''); }, 1500);  // مهلة: لا نُبطئ الطلب
+        fetch('https://api.ipify.org?format=json').then(function(r){return r.json();})
+          .then(function(d){ clearTimeout(to); resolve(d.ip||''); })
+          .catch(function(){ clearTimeout(to); resolve(''); });
+      });
+    }
     return getIP.then(function(ip){
       return Promise.all([ C.order_guard_phone?sha256hex('p:'+phone):Promise.resolve(''), (C.order_guard_ip&&ip)?sha256hex('i:'+ip):Promise.resolve('') ]).then(function(hs){
         var ph=hs[0], ih=hs[1], ors=[];
@@ -842,8 +850,8 @@ window.startLanding = function () {
 </script>
 <script>
 /* ============================================================
-   تشغيل صفحة المنتج: يقرأ ?p=<id>، يحمّل إعدادات المتجر + المنتج من
-   Supabase، يدمجهما ويعرض صفحة الهبوط. يعمل دائماً (احتياطي عند الفشل).
+   تشغيل صفحة المنتج: يقرأ ?p=<id>، يحمّل إعدادات المتجر + المنتج.
+   سريع: يعرض فوراً من ذاكرة الجلسة إن وُجدت، ثم يحدّثها بالخلفية.
    ============================================================ */
 (function () {
   var U = (window.SUPABASE_URL || '').replace(/\/+$/, '');
@@ -851,8 +859,11 @@ window.startLanding = function () {
   var STORE = window.STORE_DEFAULT || {};
   var PDEF = window.PRODUCTS_DEFAULT || [];
   var pid = new URLSearchParams(location.search).get('p');
+  var pKey = 'lp_prod_' + (pid || 'def');
+  var rendered = false;
 
   function build(store, prod) {
+    if (rendered) return; rendered = true;
     window.CONFIG = Object.assign({}, STORE, store || {}, prod || {});
     window.startLanding();
   }
@@ -860,24 +871,32 @@ window.startLanding = function () {
     if (pid) { for (var i = 0; i < PDEF.length; i++) if (PDEF[i].id === pid) return PDEF[i]; }
     return PDEF[0] || {};
   }
-  function fallback() { build({}, defProd()); }
+  function sget(k){ try{ var v=sessionStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+  function sset(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
-  if (!U || !K) { fallback(); return; }
-  var done = false, t = setTimeout(function () { if (!done) { done = true; fallback(); } }, 4000);
+  // 1) عرض فوري من ذاكرة الجلسة إن وُجدت
+  var cStore = sget('lp_store'), cProd = sget(pKey);
+  if (cStore !== null && cProd !== null) build(cStore, cProd);
+
+  // 2) لا Supabase → احتياطي
+  if (!U || !K) { if (!rendered) build({}, defProd()); return; }
+
+  var done = false, t = setTimeout(function () { if (!done && !rendered) { done = true; build({}, defProd()); } }, 4000);
   var H = { apikey: K, Authorization: 'Bearer ' + K };
-
   Promise.all([
     fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     pid ? fetch(U + '/rest/v1/products?id=eq.' + encodeURIComponent(pid) + '&select=id,active,data', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null)
   ]).then(function (res) {
-    if (done) return; done = true; clearTimeout(t);
+    done = true; clearTimeout(t);
     var store = (res[0] && res[0][0] && res[0][0].data && Object.keys(res[0][0].data).length) ? res[0][0].data : {};
     var prow = (res[1] && res[1][0]) ? res[1][0] : null;
     var prod;
     if (prow && prow.data) { prod = Object.assign({}, prow.data); prod.id = prow.id; }
     else { prod = defProd(); }
-    build(store, prod);
-  }).catch(function () { if (done) return; done = true; clearTimeout(t); fallback(); });
+    // حدّث الذاكرة لزيارات لاحقة؛ لا نعيد الرسم إن كانت الصفحة ظاهرة (كي لا نفقد ما كتبه الزبون)
+    sset('lp_store', store); sset(pKey, prod);
+    if (!rendered) build(store, prod);
+  }).catch(function () { done = true; clearTimeout(t); if (!rendered) build({}, defProd()); });
 })();
 
 </script>

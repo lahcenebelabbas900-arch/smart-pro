@@ -435,18 +435,24 @@ window.renderInfoPage = function (store, type) {
   var U = (window.SUPABASE_URL || '').replace(/\/+$/, '');
   var K = window.SUPABASE_ANON_KEY || '';
   var type = window.INFO_PAGE || 'about';
-  function go(store) { window.renderInfoPage(store, type); }
+  var rendered = false;
+  function go(store) { if (rendered) return; rendered = true; window.renderInfoPage(store, type); }
+  function sget(k){ try{ var v=sessionStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
 
-  if (!U || !K) { go({}); return; }
-  var done = false, t = setTimeout(function () { if (!done) { done = true; go({}); } }, 4000);
+  var cStore = sget('lp_store');
+  if (cStore !== null) go(cStore);              // عرض فوري من الذاكرة
+
+  if (!U || !K) { if (!rendered) go({}); return; }
+  var t = setTimeout(function () { if (!rendered) go({}); }, 4000);
   fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: { apikey: K, Authorization: 'Bearer ' + K }, cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rows) {
-      if (done) return; done = true; clearTimeout(t);
+      clearTimeout(t);
       var store = (rows && rows[0] && rows[0].data && Object.keys(rows[0].data).length) ? rows[0].data : {};
-      go(store);
+      try { sessionStorage.setItem('lp_store', JSON.stringify(store)); } catch (e) {}
+      if (!rendered) go(store);
     })
-    .catch(function () { if (done) return; done = true; clearTimeout(t); go({}); });
+    .catch(function () { clearTimeout(t); if (!rendered) go({}); });
 })();
 
 </script>

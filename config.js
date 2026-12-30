@@ -8,3 +8,11 @@ window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
 /* احتياطي: إن تُركا فارغين أعلاه، تُقرأ من إعداد لوحة التحكم (هذا الجهاز فقط) */
 try { if (!window.SUPABASE_URL)      window.SUPABASE_URL      = localStorage.getItem('SB_URL') || ""; } catch (e) {}
 try { if (!window.SUPABASE_ANON_KEY) window.SUPABASE_ANON_KEY = localStorage.getItem('SB_KEY') || ""; } catch (e) {}
+
+/* تهيئة الاتصال مسبقاً لتسريع أول طلب */
+try {
+  if (window.SUPABASE_URL) {
+    var l = document.createElement('link'); l.rel = 'preconnect'; l.href = window.SUPABASE_URL; l.crossOrigin = 'anonymous';
+    document.head.appendChild(l);
+  }
+} catch (e) {}
