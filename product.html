@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صفحة المنتج</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   صفحة هبوط خفيفة — بدون أي مكتبات خارجية
+   ============================================================ */
+:root{
+  --pri:#16a34a; --btn:#22c55e; --total:#dc2626; --page:#f1f5f9;
+  --ink:#0f172a; --mut:#64748b; --line:#e2e8f0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{
+  margin:0;background:var(--page);color:var(--ink);
+  font-family:'Cairo','Segoe UI',system-ui,-apple-system,'Tahoma',Arial,sans-serif;
+  line-height:1.7;padding-bottom:84px;-webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+.container{max-width:640px;margin:0 auto;padding:0 14px}
+
+/* ─── الصفحة الرئيسية (بطاقات المنتجات) ─── */
+.store-head{text-align:center;padding:28px 14px 6px}
+.store-head h1{font-size:26px;font-weight:900;margin:0}
+.store-head p{color:var(--mut);font-size:14px;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 14px;max-width:820px;margin:0 auto}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;
+  text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s;
+  box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.pcard:active{transform:scale(.98)}
+.pcard .ph{aspect-ratio:1/1;background:#f1f5f9;overflow:hidden}
+.pcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .pb{padding:12px;display:flex;flex-direction:column;flex:1}
+.pcard .pn{font-weight:800;font-size:15px;margin-bottom:7px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .pp{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.pcard .pp .now{font-weight:900;color:var(--pri);font-size:16px;direction:ltr}
+.pcard .pp .old{font-size:13px;color:#94a3b8;text-decoration:line-through;direction:ltr}
+.pcard .cta{margin-top:10px;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
+  padding:9px;font-weight:800;font-size:13.5px}
+.empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
+
+/* ─── الصور ─── */
+.lp-imgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.lp-imgs img{width:100%;height:auto;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.lp-imgs img.flash{animation:lpflash 1.1s ease}
+@keyframes lpflash{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+
+/* ─── معلومات المنتج + الاستمارة ─── */
+.pinfo-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-top:6px}
+.pinfo-form h1{font-size:23px;font-weight:900;margin:0 0 12px;line-height:1.35}
+.prow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.prow .now{font-size:28px;font-weight:900;color:var(--pri);direction:ltr}
+.prow .old{font-size:17px;color:#94a3b8;text-decoration:line-through;direction:ltr}
+.prow .off{background:#ef4444;color:#fff;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:8px}
+
+.ofrm{margin-top:6px}
+.ofrm h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.ofrm .sub{color:var(--mut);font-size:13.5px;margin:0 0 16px}
+.sec-head{font-size:16px;font-weight:900;margin:22px 0 2px;color:var(--ink);
+  padding-top:16px;border-top:1px dashed #e2e8f0}
+.sec-head:first-child{border-top:none;padding-top:0}
+/* حقل الحماية المخفي — مخفي دون التسبّب في تمرير أفقي */
+.hp{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+  margin:-1px!important;border:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  opacity:0!important;pointer-events:none;left:0;top:0}
+.ofrm label{display:block;font-weight:800;font-size:14.5px;margin:14px 0 6px;color:#1e293b}
+.ofrm input,.ofrm select{
+  width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:11px;
+  font-family:inherit;font-size:16px;font-weight:600;outline:none;background:#f8fafc;color:#0f172a
+}
+.ofrm input::placeholder{color:#94a3b8;font-weight:500}
+.ofrm input:focus,.ofrm select:focus{border-color:var(--pri);background:#fff}
+.ofrm input.err,.ofrm select.err{border-color:#ef4444;background:#fef2f2}
+.req{color:#ef4444}
+.ferr{color:#dc2626;font-size:12px;font-weight:700;margin-top:4px;display:none}
+.ferr.show{display:block}
+
+/* ─── المتغيّرات ─── */
+.vargroup{margin-top:6px}
+.varopts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;border-radius:10px}
+.varopt{border:1.5px solid #dde3ec;border-radius:10px;padding:8px 14px;cursor:pointer;
+  font-weight:700;font-size:13.5px;background:#f8fafc;user-select:none}
+.varopt.on{border-color:var(--pri);background:#f0fdf4;color:var(--pri)}
+.varopt .vp{color:#16a34a;font-weight:900;font-size:12px;margin-inline-start:5px;direction:ltr}
+.varopt.on .vp{color:var(--pri)}
+
+/* ─── العروض ─── */
+.offers{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.offer{display:flex;align-items:center;gap:11px;border:1.5px solid #dde3ec;border-radius:12px;
+  padding:11px 13px;cursor:pointer;transition:.15s;background:#f8fafc}
+.offer.on{border-color:var(--pri);background:#f0fdf4}
+.offer .dot{width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;position:relative}
+.offer.on .dot{border-color:var(--pri)}
+.offer.on .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--pri)}
+.offer .ot{flex:1;font-weight:800;font-size:14px}
+.offer .obadge{font-size:11px;font-weight:800;background:#f59e0b;color:#fff;padding:2px 8px;border-radius:20px}
+.offer .op{font-weight:900;color:var(--pri);font-size:15px;direction:ltr}
+
+/* ─── الكمية ─── */
+.qtyrow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.qtyrow button{width:42px;height:42px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:11px;
+  font-size:20px;font-weight:900;cursor:pointer;color:#334155}
+.qtyrow input{width:70px;text-align:center;font-weight:900}
+
+/* ─── التوصيل ─── */
+.deliv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.deliv .d{border:1.5px solid #dde3ec;border-radius:12px;padding:12px;text-align:center;cursor:pointer;
+  font-weight:800;font-size:13.5px;background:#f8fafc;transition:.15s}
+.deliv .d.on{border-color:var(--pri);background:#f0fdf4;color:var(--pri)}
+.deliv .d small{display:block;font-weight:700;color:var(--mut);margin-top:3px;direction:ltr}
+
+/* ─── الملخّص ─── */
+.summary{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:16px}
+.summary .r{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:#475569}
+.summary .r.tot{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:9px;font-size:17px;font-weight:900;color:var(--ink)}
+.summary .r.tot b{color:var(--total);direction:ltr}
+
+/* ─── الزر ─── */
+.submit-btn{width:100%;margin-top:16px;background:var(--btn);color:#fff;border:none;border-radius:13px;
+  padding:16px;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;
+  box-shadow:0 8px 20px rgba(22,163,74,.28)}
+.submit-btn:active{transform:scale(.99)}
+.submit-btn:disabled{opacity:.6}
+#msg{display:none;padding:11px 14px;border-radius:10px;margin-top:10px;font-weight:700;font-size:13.5px}
+#msg.e{display:block;background:#fee2e2;color:#b91c1c}
+
+/* ─── الوصف ─── */
+.prod-desc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:20px}
+.prod-desc h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:900;margin:0 0 14px}
+.prod-desc h2 .bar{width:5px;height:22px;border-radius:6px;background:var(--pri)}
+.prod-desc .desc-body{font-size:15px;line-height:1.9;color:#334155;white-space:pre-line}
+
+/* ─── نجاح الطلب ─── */
+.ok-box{text-align:center;padding:36px 16px}
+.ok-box .ic{font-size:66px}
+.ok-box h3{font-size:23px;margin:12px 0 6px;color:#16a34a}
+.ok-box p{color:#475569;margin:4px 0}
+.ok-box .oid{display:inline-block;margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;
+  color:#166534;font-weight:800;padding:6px 14px;border-radius:20px}
+
+/* ─── الشريط الثابت ─── */
+.sticky-order{position:fixed;bottom:0;left:0;right:0;z-index:900;display:flex;align-items:center;gap:12px;
+  background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(15,23,42,.12);
+  padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  transition:transform .28s ease;transform:translateY(0)}
+.sticky-order .so-info{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.sticky-order .so-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.sticky-order .so-price{font-weight:900;color:var(--pri);font-size:15px;direction:ltr}
+.sticky-order .so-btn{flex:1;background:var(--btn);color:#fff;border:none;border-radius:12px;
+  padding:14px 10px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;
+  box-shadow:0 6px 16px rgba(22,163,74,.30)}
+.sticky-order .so-btn:active{transform:scale(.98)}
+@media(min-width:820px){
+  .sticky-order{max-width:520px;left:0;right:0;margin:0 auto;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:none}
+}
+
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="lp-imgs" id="gallery"></div>
+    <div class="pinfo-form">
+      <h1 id="pName"></h1>
+      <div class="prow" id="pPrice"></div>
+      <div class="ofrm" id="ofrm"><div id="formFields"></div></div>
+    </div>
+    <div class="prod-desc" id="descBox" style="display:none">
+      <h2><span class="bar"></span>تفاصيل المنتج</h2>
+      <div class="desc-body" id="descBody"></div>
+    </div>
+    <p style="text-align:center;margin:18px 0"><a href="index.html" style="color:#64748b;text-decoration:none;font-weight:700">⟵ كل المنتجات</a></p>
+  </div>
+  <div id="stickyBar" class="sticky-order">
+    <div class="so-info"><span class="so-name" id="soName"></span><span class="so-price" id="soPrice"></span></div>
+    <button type="button" class="so-btn" id="soBtn">اطلب الآن 🛒</button>
+  </div>
+<script>
+/* ============================================================
+   ⚙️ إعدادات افتراضية (احتياطية) + مفاتيح Supabase
+   بعد الربط، كل شيء يُدار من لوحة التحكم admin.html
+   ============================================================ */
+
+/* ─── Supabase (Project Settings ← API) ─── */
+window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
+
+/* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
+window.STORE_DEFAULT = {
+  store_name: "متجري",
+  currency: "دج",
+
+  /* الربط */
+  SHEET_URL: "",
+  SHEET_SECRET: "",
+  FB_PIXEL_ID: "",
+
+  /* الحقول */
+  fields: {
+    name:    { show: 1, req: 1 },
+    phone:   { show: 1, req: 1 },
+    wilaya:  { show: 1, req: 1 },
+    baladia: { show: 1, req: 1 },
+    address: { show: 1, req: 0 },
+    qty:     { show: 1, req: 0 }
+  },
+
+  /* التوصيل */
+  free_delivery: 0,
+  hide_baladia_for_office: 1,
+  phone_prefixes: ["5", "6", "7"],
+  delivery_default: { office: 400, home: 600 },
+  delivery_prices: {},
+
+  /* السلة المتروكة */
+  abandoned_cart: 1,
+  abandon_delay: 25,
+
+  /* النصوص */
+  txt_form_title:   "للطلب، يُرجى ملء الاستمارة 🚚",
+  txt_form_sub:     "أدخل معلوماتك وسنتصل بك لتأكيد الطلب — الدفع عند الاستلام",
+  txt_delivery_lbl: "اختيار مكان التوصيل 🚚",
+  txt_summary:      "🛒 ملخص الطلب",
+  txt_submit:       "اطلب الآن",
+
+  /* الألوان */
+  colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" }
+};
+
+/* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
+window.PRODUCTS_DEFAULT = [
+  {
+    id: "demo-1", sort: 1, active: true,
+    product_name: "أناقة لا تزول",
+    price: 2500, old_price: 3500,
+    images: ["1.webp", "2.webp", "3.webp"],
+    long_desc: "معطف طويل كلاسيكي مع طقم شتوي راقٍ من أجود الخامات.\nالدفع عند الاستلام في جميع ولايات الوطن.",
+    offers_enabled: 1,
+    offers: [
+      { name: "قطعة واحدة",          price: 2500, badge: "" },
+      { name: "قطعتان + خصم",        price: 4500, badge: "الأكثر طلباً" },
+      { name: "3 قطع + توصيل مجاني", price: 6000, badge: "أفضل قيمة" }
+    ],
+    variants_enabled: 1,
+    variants: [{ name: "المقاس", options: ["S", "M", "L", "XL", "XXL|200"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-2", sort: 2, active: true,
+    product_name: "طقم شتوي راقٍ",
+    price: 3200, old_price: 4200,
+    images: ["3.webp", "2.webp"],
+    long_desc: "طقم شتوي أنيق ودافئ بخامات عالية الجودة.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [
+      { name: "قطعة واحدة", price: 3200, badge: "" },
+      { name: "قطعتان",     price: 6000, badge: "توفير" }
+    ],
+    variants_enabled: 1,
+    variants: [{ name: "اللون", options: ["أسود", "رمادي", "بيج"], required: 1, multiple: 0 }]
+  }
+];
+
+</script>
+<script>
+// بيانات الولايات الجزائرية (58) — الأسعار قابلة للتعديل من هنا
+// office = سعر التوصيل للمكتب، home = سعر التوصيل للمنزل (0 = غير محدد/مجاني)
+window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office":0,"home":0,"baladiat":["Adrar","Aougrout","Aoulef","Bouda","Fenoughil","In Zghmir","Ouled Ahmed Timmi","Reggane","Sali","Sebaa","Tamantit","Tamekten","Timimoun","Titt","Tsabit","Zaouiet Kounta"],"offices":[]},"chlef":{"name":"الشلف Chlef 02","matricule":"02","office":0,"home":0,"baladiat":["Chlef","Abou El Hassan","Ain Merane","Benairia","Beni Bouattab","Beni Haoua","Beni Rached","Boukadir","Bouzeghaia","Breira","Chettia","Dahra","Hadjadj","Kremis","El Marsa","Harchoun","Herenfa","Labiod Medjadja","Moussadek","Oued Fodda","Oued Goussine","Oued Sly","Ouled Abbes","Ouled Ben Abdelkader","Ouled Fares","Oum Drou","Sendjas","Sidi Abderrahmane","Sidi Akkacha","Sobha","Tadjena","Talassa","Taougrite","Tenes","Zeboudja"],"offices":[]},"laghouat":{"name":"الأغواط Laghouat 03","matricule":"03","office":0,"home":0,"baladiat":["Laghouat","Aflou","Ain Madhi","Ain Sidi Ali","Beidha","Bennasser Benchohra","Brida","El Assafia","El Ghicha","El Houaita","Gueltat Sidi Saad","Hadj Mechri","Hassi Delaa","Hassi Rmel","Kheneg","Ksar El Hirane","Oued Morra","Oued Mzi","Sebgag","Sidi Bouzid","Sidi Makhlouf","Tadjemout","Tadjrouna","Taouiala"],"offices":[]},"oum_el_bouaghi":{"name":"أم البواقي Oum El Bouaghi 04","matricule":"04","office":0,"home":0,"baladiat":["Oum El Bouaghi","Ain Babouche","Ain Beida","Ain Diss","Ain Fakroun","Ain Kercha","Ain Mlila","Ain Zitoun","Behir Chergui","Berriche","Bir Chouhada","Dhalâa","El Amiria","El Belala","El Djazia","El Fedjoudj Boughrara","El Harmilia","Fkirina","Hanchir Toumghani","Ksar Sbahi","Meskiana","Oued Nini","Ouled Gacem","Ouled Hamla","Ouled Zouai","Rahia","Sigus","Souk Naamane","Zorg"],"offices":[]},"batna":{"name":"باتنة Batna 05","matricule":"05","office":0,"home":0,"baladiat":["Batna","Ain Djasser","Ain Touta","Ain Yagout","Arris","Azil Abedelkader","Barika","Beni Foudhala El Hakania","Bitam","Boulhilat","Boumagueur","Boumia","Bouzina","Chemora","Chir","Djerma","Djezzar","El Hassi","El Madher","Fesdis","Foum Toub","Ghassira","Gosbat","Guigba","Hidoussa","Ichmoul","Inoughissen","Kimmel","Ksar Bellezma","Larbaa","Lazrou","Lemcene","Maafa","Menaa","Merouana","NGaous","Oued Chaaba","Oued El Ma","Oued Taga","Ouled Ammar","Ouled Aouf","Ouled Fadel","Ouled Salem","Ouled Si Slimane","Ras Eioun","Ras El Aioun","Rahbat","Sefiane","Seggana","Seriana","Talkhamt","Tazoult","Taxlent","Teniet El Abed","Tighanimine","Tigharghar","Tilatou","Timgad","Zanat El Beida"],"offices":[]},"bejaia":{"name":"بجاية Bejaia 06","matricule":"06","office":0,"home":0,"baladiat":["Bejaia","Adekar","Ait Rzine","Ait Smail","Akbou","Akfadou","Amalou","Amizour","Aokas","Barbacha","Beni Djellil","Beni Ksila","Beni Melikeche","Beni Maouche","Beni Ourtilane","Boudjellil","Bouhamza","Boukhelifa","Chellata","Chemini","Darguina","Draâ El Caid","El Kseur","Fenaia Il Maten","Ferragon","Ighil Ali","Ighram","Kendira","Kherrata","Leflaye","Mcisna","Melbou","Oued Ghir","Ouzellaguen","Seddouk","Sidi Aich","Sidi Ayad","Sidi Saad","Souk El Tenine","Souk Oufella","Tala Hamza","Tamokra","Tamridjet","Taourit Ighil","Taslent","Tazmalt","Tibane","Tichy","Tifra","Timezrit","Tinebdar","Tizi NBerber","Toudja"],"offices":[]},"biskra":{"name":"بسكرة Biskra 07","matricule":"07","office":0,"home":0,"baladiat":["Biskra","Ain Naga","Ain Zaatout","Bordj Ben Azzouz","Bouchagroune","Branis","Chetma","Djemorah","El Feidh","El Ghrous","El Hadjab","El Haouch","El Kantara","El Outaya","Foughala","Khenguet Sidi Nadji","Lichana","Lioua","Mchouneche","Mekhadma","Mlili","Oumache","Ourlal","Sidi Okba","Tolga","Zeribet El Oued"],"offices":[]},"bechar":{"name":"بشار Bechar 08","matricule":"08","office":0,"home":0,"baladiat":["Bechar","Abadla","Beni Ounif","Boukais","Erg Ferradj","Kenadsa","Lahmar","Mechraa Houari Boumedienne","Meridja","Mogheul","Taghit"],"offices":[]},"blida":{"name":"البليدة Blida 09","matricule":"09","office":0,"home":0,"baladiat":["Blida","Ain Romana","Beni Mered","Beni Tamou","Benkhelil","Bouarfa","Boufarik","Bougara","Bouinan","Chebli","Chiffa","Chrea","Djebabra","El Affroun","Guerrouaou","Hammam Melouane","Larbaa","Meftah","Mouzaia","Oued Djer","Oued El Alleug","Ouled Selama","Ouled Yaich","Souhan","Souma"],"offices":[]},"bouira":{"name":"البويرة Bouira 10","matricule":"10","office":0,"home":0,"baladiat":["Bouira","Aghbalou","Ahl El Ksar","Ain Bessam","Ain El Hadjar","Ain Laloui","Ain Turk","Ait Laaziz","Aomar","Bechloul","Bir Ghbalou","Bordj Okhriss","Boudarbala","Boukram","Chorfa","Dechmia","Dirah","Djebahia","El Adjiba","El Asnam","El Hakimia","El Hachimia","El Khabouzia","El Mokrani","Guerrouma","Haizer","Hanif","Kadiria","Lakhdaria","Maala","Mchedallah","Mezdour","Oued El Berdi","Ouled Rached","Raouraoua","Ridane","Saharidj","Souk El Khemis","Sour El Ghozlane","Taghzout","Takerbouzt","Taourirt","Zbarbar"],"offices":[]},"tamanrasset":{"name":"تمنراست Tamanrasset 11","matricule":"11","office":0,"home":0,"baladiat":["Tamanrasset","Abalessa","Ain Amguel","Idles","Tazrouk"],"offices":[]},"tebessa":{"name":"تبسة Tebessa 12","matricule":"12","office":0,"home":0,"baladiat":["Tebessa","Ain Zerga","Bedjene","Bekkaria","Bir Dheheb","Bir El Ater","Bir Mokadem","Boukhadra","Boulhaf Dyr","Cheria","El Aouinet","El Houidjbet","El Kouif","El Ma El Biodh","El Meridj","El Mezeraa","El Ogla","El Ogla Malha","Ferkane","Gorriguer","Hammamet","Morsott","Negrine","Ouenza","Oum Ali","Saf Saf El Ouesra","Stah Guentis","Telidjen"],"offices":[]},"tlemcen":{"name":"تلمسان Tlemcen 13","matricule":"13","office":0,"home":0,"baladiat":["Tlemcen","Ain Fezza","Ain Fetah","Ain Ghoraba","Ain Kebira","Ain Nehala","Ain Talout","Ain Youcef","Amieur","Azails","Bab El Assa","Beni Bahdel","Beni Boussaid","Beni Khaled","Beni Mester","Beni Ouarsous","Beni Smiel","Bensekrane","Bouhlou","Bouihi","Chetouane","Dar Yaghmouracene","Djebala","El Aricha","El Fehoul","El Gor","Fellaoucene","Ghazaouet","Hammam Boughrara","Hennaya","Honnaine","Maghnia","Mansourah","Marsa Ben M'hidi","Msirda Fouaga","Nedroma","Oued Chouli","Ouled Mimoun","Ouled Riyah","Remchi","Sabra","Sebbaa Chioukh","Sebdou","Sidi Abdelli","Sidi Djillali","Sidi Medjahed","Souahlia","Souani","Souk Tleta","Terny Beni Hediel","Tianet","Zenata"],"offices":[]},"tiaret":{"name":"تيارت Tiaret 14","matricule":"14","office":0,"home":0,"baladiat":["Tiaret","Ain Bouchekif","Ain Deheb","Ain El Hadid","Ain Kermes","Ain Zarit","Bougara","Chehaima","Dahmouni","Djebilet Rosfa","Djillali Ben Amar","Faidja","Frenda","Guertoufa","Hamadia","Ksar Chellala","Madna","Mahdia","Mechraa Safa","Medrissa","Medroussa","Meghila","Mellakou","Nadorah","Naima","Oued Lilli","Rahouia","Rechaiga","Sebaine","Sebt","Serghine","Si Abdelghani","Sidi Abderrahmane","Sidi Ali Mellal","Sidi Bakhti","Sidi Hosni","Sougueur","Takdempt","Tamezguida","Tousnina","Zmalet El Emir Abdelkader"],"offices":[]},"tizi_ouzou":{"name":"تيزي وزو Tizi Ouzou 15","matricule":"15","office":0,"home":0,"baladiat":["Tizi Ouzou","Abi Youcef","Agouni Gueghrane","Aghribs","Ain El Hammam","Ain Zaouia","Ait Aggouacha","Ait Bouaddou","Ait Boumahdi","Ait Chafaa","Ait Khellili","Ait Mahmoud","Ait Oumalou","Ait Toudert","Ait Yahia","Ait Yahia Moussa","Akbil","Akerrou","Assi Youcef","Azazga","Azeffoun","Beni Aissi","Beni Douala","Beni Yenni","Beni Ziki","Beni Zmenzer","Boghni","Boudjima","Bounouh","Bouzeguene","Draa Ben Khedda","Draa El Mizan","Freha","Frikat","Iboudrarene","Idjeur","Iferhounene","Ifigha","Iflissen","Illilten","Illoula Oumalou","Imsouhal","Irdjen","Larbaa Nath Irathen","Mekla","Maatkas","Makouda","Mechtras","Mizrana","Ouacif","Ouadhia","Ouaguenoun","Sidi Namane","Souama","Souk El Thenine","Tadmait","Tigzirt","Timizart","Tirmitine","Tizi Gheniff","Tizi NTleta","Yakourene","Yattafene","Zekri","Tizi Rached"],"offices":[]},"alger":{"name":"الجزائر Alger 16","matricule":"16","office":0,"home":0,"baladiat":["Alger Centre","Ain Taya","Ain Benian","Bab El Oued","Bab Ezzouar","Baba Hassen","Bachedjerah","Bains Romains","Baraki","Ben Aknoun","Beni Messous","Bir Mourad Rais","Bir Touta","Birkhadem","Bologhine Ibn Ziri","Bordj El Bahri","Bordj El Kiffan","Bourouba","Bouzareah","Casbah","Cheraga","Dar El Beida","Dely Ibrahim","Djasr Kasentina","Douera","Draria","El Achour","El Biar","El Harrach","El Madania","El Magharia","El Marsa","El Mouradia","Haraoua","Hussein Dey","Hydra","Kherrouba","Kouba","Les Eucalyptus","Maalma","Mohamed Belouizdad","Mohammedia","Oued Koriche","Oued Smar","Ouled Chebel","Ouled Fayet","Rahmania","Rais Hamidou","Reghaia","Rouiba","Saoula","Sidi Mhamed","Sidi Moussa","Souidania","Staoueli","Tessala El Merdja","Zeralda"],"offices":[]},"djelfa":{"name":"الجلفة Djelfa 17","matricule":"17","office":0,"home":0,"baladiat":["Djelfa","Ain Chouhada","Ain El Ibel","Ain Fekka","Ain Maabed","Ain Oussera","Amourah","Benhar","Beni Yagoub","Birine","Bouira Lahdab","Charef","Dar Chioukh","Deldoul","Douis","El Guedid","El Idrissia","El Khemis","Faidh El Botma","Guernini","Guettara","Had Sahary","Hassi Bahbah","Hassi El Euch","Hassi Fedoul","Mliliha","Messaad","Moudjebara","Oum Laadham","Sed Rahal","Selmana","Sidi Baizid","Sidi Ladjel","Tadmit","Zaafrane","Zaccar"],"offices":[]},"jijel":{"name":"جيجل Jijel 18","matricule":"18","office":0,"home":0,"baladiat":["Jijel","Bordj Tahar","Boudria Beni Yadjis","Bouraoui Belhadef","Boussif Ouled Askeur","Chekfa","El Ancer","El Aouana","El Kennar Nouchfi","El Milia","Emir Abdelkader","Erraguene","Ghebala","Khiri Oued Adjoul","Kaous","Oudjana","Ouled Rabah","Ouled Yahia Khedrouche","Selma Benziada","Settara","Sidi Abdelaziz","Sidi Maarouf","Taher","Texenna","Ziama Mansouriah"],"offices":[]},"setif":{"name":"سطيف Setif 19","matricule":"19","office":0,"home":0,"baladiat":["Setif","Ain Abessa","Ain Arnat","Ain Azel","Ain El Kebira","Ain El Hadjar","Ain Oulmene","Ain Roua","Ain Sebt","Ait Naoual Mezada","Ait Tizi","Amoucha","Babor","Bazer Sakhra","Beidha Bordj","Bir El Arch","Beni Aziz","Beni Chebana","Beni Fouda","Beni Hocine","Beni Ourtilane","Beni Oussine","Bir Haddada","Boutaleb","Dehamcha","Djemila","Draa Kebila","El Eulma","El Ouldja","El Ouricia","Guellal","Guelta Zerka","Guelta","Guidjel","Hammam Soukhna","Hamma","Hammam Guergour","Harbil","Kasr El Abtal","Maaouia","Maouaklane","Mezlog","Oued El Bared","Ouled Addouane","Ouled Saber","Ouled Si Ahmed","Ouled Tebben","Rasfa","Salah Bey","Serdj El Ghoul","Tachouda","Tala Ifacene","Taya","Tella","Tizi NBechar"],"offices":[]},"saida":{"name":"سعيدة Saida 20","matricule":"20","office":0,"home":0,"baladiat":["Saida","Ain El Hadjar","Ain Sekhouna","Ain Soltane","Doui Thabet","El Hassasna","Hounet","Maamora","Moulay Larbi","Ouled Brahim","Ouled Khaled","Sidi Ahmed","Sidi Amar","Sidi Boubekeur","Tircine","Youb"],"offices":[]},"skikda":{"name":"سكيكدة Skikda 21","matricule":"21","office":0,"home":0,"baladiat":["Skikda","Ain Bouziane","Ain Charchar","Ain Kechra","Ain Zouit","Azzaba","Bekkouche Lakhdar","Ben Azzouz","Beni Bechir","Beni Oulbane","Beni Zid","Bin El Ouiden","Bouchtata","Cheraia","Collo","Djendel Saadi Mohamed","El Hadaiek","El Ghedir","El Harrouch","El Marsa","Emdjez Edchich","Es Sebt","Filfila","Hamadi Krouma","Kanoua","Kerkera","Khenag Maoune","Oued Zhor","Ouldja Boulbalout","Ouled Attia","Ouled Habbaba","Oum Toub","Ramdane Djamel","Salah Bouchaour","Sidi Mezghiche","Tamlous","Zerdaza","Zitouna"],"offices":[]},"sidi_bel_abbes":{"name":"سيدي بلعباس Sidi Bel Abbes 22","matricule":"22","office":0,"home":0,"baladiat":["Sidi Bel Abbes","Ain Adden","Ain El Berd","Ain Kada","Ain Thrid","Ain Tindamine","Amarnas","Badredine El Mokrani","Belarbi","Ben Badis","Benachiba Chelia","Bir El Hammam","Boudjebaa El Bordj","Boukhanefis","Chetouane Belaila","Dhaya","El Hassasna","Hassi Dahou","Hassi Zehana","Lamtar","Makedra","Marhoum","Merine","Mezaourou","Mostefa Ben Brahim","Moulay Slissen","Oued Sebaa","Oued Sefioun","Oued Taourira","Ras El Ma","Redjem Demouche","Sehala Thaoura","Sfisef","Sidi Ali Benyoub","Sidi Ali Boussidi","Sidi Brahim","Sidi Chaib","Sidi Daho Zair","Sidi Hamadouche","Sidi Khaled","Sidi Lahcene","Sidi Yacoub","Tabia","Tafissour","Taoudmout","Teghalimet","Telagh","Tenira","Tessala","Tilmouni","Zerouala"],"offices":[]},"annaba":{"name":"عنابة Annaba 23","matricule":"23","office":0,"home":0,"baladiat":["Annaba","Ain Berda","Berahal","Chetaibi","El Bouni","El Hadjar","El Kala","El Tarf","Oued El Aneb","Seraidi","Sidi Amar","Treat"],"offices":[]},"guelma":{"name":"قالمة Guelma 24","matricule":"24","office":0,"home":0,"baladiat":["Guelma","Ain Ben Beida","Ain Hassania","Ain Larbi","Ain Makhlouf","Ain Reggada","Bouchegouf","Ben Djerrah","Beni Mezline","Bordj Sabat","Bou Hamdane","Bouati Mahmoud","Bouchekouf","Bouhachana","Dahouara","Djeballah Khemissi","El Fedjoudj","Guelaat Bou Sbaa","Hammam Debagh","Hammam Nbails","Heliopolis","Khezaras","Medjez Amar","Medjez Sfa","Nechmaya","Oued Cheham","Oued Fragha","Oued Zenati","Ras El Agba","Roknia","Sellaoua Announa","Sidi Mezghiche","Tamlouka"],"offices":[]},"constantine":{"name":"قسنطينة Constantine 25","matricule":"25","office":0,"home":0,"baladiat":["Constantine","Ain Abid","Ain Smara","Ben Badis","Beni Hamiden","Didouche Mourad","El Khroub","Hamma Bouziane","Ibn Ziad","Messaoud Boudjeriou","Ouled Rahmoune","Zighoud Youcef"],"offices":[]},"medea":{"name":"المدية Medea 26","matricule":"26","office":0,"home":0,"baladiat":["Medea","Ain Boucif","Ain Ouksir","Aissaouia","Aziz","Baata","Ben Chicao","Beni Slimane","Berrouaghia","Bir Ben Laabed","Boghar","Bouaiche","Bouaichoune","Bouchrahil","Boughzoul","Bouskene","Chellalat El Adhaoura","Cheniguel","Damiat","Derrag","Djouab","Draa Essamar","El Azizia","El Guelbelkebir","El Hamdania","El Omaria","El Ouinet","Hannacha","Kef Lakhdar","Khams Djouamaa","Ksar El Boukhari","Maghraoua","Medjebar","Meftaha","Mezerana","Mihoub","Ouamri","Oued Harbil","Ouled Antar","Ouled Bouachra","Ouled Brahim","Ouled Deid","Ouled Hellal","Ouled Maaref","Oum El Djellil","Ouzera","Rebaia","Saneg","Sedraya","Seghouane","Si Mahdjoub","Sidi Damed","Sidi Naamane","Sidi Rabie","Sidi Zahar","Sidi Ziane","Souagui","Tablat","Tafraout","Tamesguida","Tletat Ed Douair","Zoubiria"],"offices":[]},"mostaganem":{"name":"مستغانم Mostaganem 27","matricule":"27","office":0,"home":0,"baladiat":["Mostaganem","Achaacha","Ain Boudinar","Ain Nouissi","Ain Sidi Cherif","Ain Tedles","Benabdelmalek Ramdane","Bouguirat","Fornaka","Hadjadj","Hassi Mameche","Hassiane","Khadra","Kheireddine","Mansourah","Mazagran","Mesra","Nekmaria","Oued El Kheir","Ouled Boughalem","Ouled Maallah","Safsaf","Sayada","Sidi Ali","Sidi Belattar","Sidi Lakhdar","Sirat","Souaflia","Sour","Stidia","Tazgait","Touahria"],"offices":[]},"msila":{"name":"المسيلة MSila 28","matricule":"28","office":0,"home":0,"baladiat":["MSila","Ain El Hadjel","Ain El Melh","Ain Fares","Ain Khadra","Ain Rich","Belaiba","Ben Srour","Beni Ilmane","Benzouh","Berhoum","Bir Foda","Bou Saada","Bouti Sayeh","Chellal","Dehahna","Djebel Messaad","El Hamel","El Houamed","Hammam Dalaa","Khatouti Sed Eldjir","Khoubana","Maadid","Maarif","Magra","Mcif","Medjedel","Menaa","Mohamed Boudiaf","Ouanougha","Ouled Addi Guebala","Ouled Derradj","Ouled Madhi","Ouled Mansour","Ouled Sidi Brahim","Ouled Slimane","Oultem","Sidi Aissa","Sidi Ameur","Sidi Hadjeres","Sidi Mhamed","Slim","Souamaa","Tamsa","Tarmount"],"offices":[]},"mascara":{"name":"معسكر Mascara 29","matricule":"29","office":0,"home":0,"baladiat":["Mascara","Ain Fares","Ain Fekan","Ain Ferah","Ain Fras","Alaimia","Aouf","Benian","Bouhenni","Bouhanifia","Chorfa","El Bordj","El Gaada","El Ghomri","El Guettana","El Hachem","El Keurt","El Menaouer","El Mhassas","El Mhir","Froha","Gharrous","Ghriss","Guerdjoum","Hacine","Khalouia","Makhda","Mamounia","Maoussa","Matemore","Mocta Douz","Mohammadia","Nesmoth","Oggaz","Oued El Abtal","Oued Taria","Ras Ain Amirouche","Sedjerara","Sehailia","Sidi Abdelmoumene","Sidi Boussaid","Sidi Kada","Sig","Tighennif","Tizi","Zahana"],"offices":[]},"ouargla":{"name":"ورقلة Ouargla 30","matricule":"30","office":0,"home":0,"baladiat":["Ouargla","Ain Beida","El Borma","Hassi Ben Abdellah","Hassi Messaoud","Ngoussa","Rouissat","Sidi Khouiled"],"offices":[]},"oran":{"name":"وهران Oran 31","matricule":"31","office":0,"home":0,"baladiat":["Oran","Ain Biya","Ain Kerma","Ain Turk","Arzew","Ben Freha","Bethioua","Bir El Djir","Boufatis","Bousfer","Boutlelis","El Ancor","El Braya","El Kerma","Es Senia","Gdyel","Hassi Ben Okba","Hassi Bounif","Hassi Mefsoukh","Marsa El Hadjadj","Mers El Kebir","Messerghin","Oued Tlelat","Sidi Benyebka","Sidi Chami","Tafraoui"],"offices":[]},"bayadh":{"name":"البيض El Bayadh 32","matricule":"32","office":0,"home":0,"baladiat":["El Bayadh","Arbaouat","Boualem","Bougtob","Boussemghoun","Brezina","Cheguig","Chellala","El Abiodh Sidi Cheikh","El Bnoud","El Kheiter","El Mehara","Ghassoul","Kef El Ahmar","Krakda","Rogassa","Sidi Amar","Sidi Slimane","Sidi Tiffour","Stitten","Tousmouline"],"offices":[]},"illizi":{"name":"إليزي Illizi 33","matricule":"33","office":0,"home":0,"baladiat":["Illizi","Bordj Omar Driss","Debdeb","In Amenas"],"offices":[]},"bordj_bou_arreridj":{"name":"برج بوعريريج Bordj Bou Arreridj 34","matricule":"34","office":0,"home":0,"baladiat":["Bordj Bou Arreridj","Ain Taghrout","Ain Tesra","Belimour","Ben Daoud","Bir Kasdali","Bordj Ghedir","Bordj Zemmoura","Colla","Djaafra","El Ach","El Achir","El Anasser","El Hamadia","El Mhir","El Main","Ghailasa","Haraza","Hasnaoua","Khelil","Ksour","Mansoura","Medjana","Ouled Brahem","Ouled Dahmane","Ouled Sidi Brahim","Rabta","Ras El Oued","Sidi Embarek","Tefreg","Taglait","Teniet En Nasr","Tassameurt","Tixter"],"offices":[]},"boumerdes":{"name":"بومرداس Boumerdes 35","matricule":"35","office":0,"home":0,"baladiat":["Boumerdes","Afir","Ammal","Baghlia","Ben Choud","Beni Amrane","Bordj Menaiel","Boudouaou","Boudouaou El Bahri","Bouzegza Keddara","Chabet El Ameur","Corso","Dellys","Djinet","El Kharrouba","Hammedi","Isser","Khemis El Khechna","Larbatache","Leghata","Naciria","Ouled Aissa","Ouled Hedadj","Ouled Moussa","Si Mustapha","Sidi Daoud","Souk El Had","Taourga","Thenia","Tidjelabine","Timezrit","Zemmouri"],"offices":[]},"el_tarf":{"name":"الطارف El Tarf 36","matricule":"36","office":0,"home":0,"baladiat":["El Tarf","Ain El Assel","Ain Kerma","Asfour","Ben Mhidi","Berrihane","Besbes","Bougous","Bouhadjar","Bouteldja","Chebaita Mokhtar","Chihani","Drean","Echatt","El Aioun","El Kala","Hammam Beni Salah","Lac Des Oiseaux","Oued Zitoun","Raml Souk","Souarekh","Zerizer","Zitouna"],"offices":[]},"tindouf":{"name":"تندوف Tindouf 37","matricule":"37","office":0,"home":0,"baladiat":["Tindouf","Oum El Assel"],"offices":[]},"tissemsilt":{"name":"تيسمسيلت Tissemsilt 38","matricule":"38","office":0,"home":0,"baladiat":["Tissemsilt","Ammari","Beni Chaib","Beni Lahcene","Bordj Bou Naama","Bordj El Emir Abdelkader","Boucaid","Khemisti","Larbaa","Lardjem","Layoune","Ouled Bessem","Sidi Abed","Sidi Boutouchent","Sidi Lantri","Sidi Slimane","Tamalaht","Theniet El Had","Youssoufia"],"offices":[]},"el_oued":{"name":"الوادي El Oued 39","matricule":"39","office":0,"home":0,"baladiat":["El Oued","Bayadha","Ben Guecha","Debila","Douar El Maa","El Ogla","Guemar","Hamraia","Hassani Abdelkrim","Hassi Khalifa","Kouinine","Magrane","Mih Ouansa","Nakhla","Oued Alenda","Ourmes","Reguiba","Robbah","Sidi Aoun","Taghzout","Taleb Larbi","Trifaoui"],"offices":[]},"khenchela":{"name":"خنشلة Khenchela 40","matricule":"40","office":0,"home":0,"baladiat":["Khenchela","Ain Touila","Babar","Baghai","Bouhmama","Chelia","Chechar","Djellal","El Hamma","El Mahmal","El Oueldja","Ensigha","Kais","Khirane","Msara","Mtoussa","Ouled Rechache","Remila","Tamza","Taouzianat","Yabous"],"offices":[]},"souk_ahras":{"name":"سوق أهراس Souk Ahras 41","matricule":"41","office":0,"home":0,"baladiat":["Souk Ahras","Ain Soltane","Ain Zana","Bir Bouhouche","Drea","Haddada","Hanancha","Khedara","Khemissa","Mdaourouch","Mechroha","Merahna","Oued Kebrit","Ouled Driss","Ouled Moumen","Oum El Adhaim","Oued El Berd","Ragouba","Safel El Ouiden","Sedrata","Sidi Fredj","Taoura","Terraguelt","Tiffech","Zaarouria","Zouabi"],"offices":[]},"tipaza":{"name":"تيبازة Tipaza 42","matricule":"42","office":0,"home":0,"baladiat":["Tipaza","Aghbal","Ahmer El Ain","Ain Tagourait","Attatba","Beni Milleuk","Bou Haroun","Bou Ismaïl","Bourkika","Chaiba","Cherchell","Damous","Douaouda","Fouka","Gouraya","Hadjout","Hadjret Ennous","Khemisti","Koléa","Larhat","Menaceur","Merad","Messelmoun","Nador","Sidi Amar","Sidi Ghiles","Sidi Rached","Sidi Semiane"],"offices":[]},"mila":{"name":"ميلة Mila 43","matricule":"43","office":0,"home":0,"baladiat":["Mila","Ahmed Rachedi","Ain Beida Harriche","Ain Mellouk","Ain Tine","Amira Arras","Benyahia Abderrahmane","Bouhatem","Chelghoum Laid","Chigara","Derrahi Bousselah","El Mechira","Elayadi Barbes","Ferdjioua","Grarem Gouga","Hamala","Mchira","Minar Zarza","Oued Athmania","Oued Endja","Oued Seguen","Ouled Khalouf","Rouached","Sidi Khelifa","Sidi Merouane","Tadjenanet","Tassadane Haddada","Teleghma","Terrai Bainen","Tessala Lemtai","Tiberguent","Yahia Beni Guecha","Zeghaia"],"offices":[]},"ain_defda":{"name":"عين الدفلى Ain Defla 44","matricule":"44","office":0,"home":0,"baladiat":["Ain Defla","Ain Benian","Ain Bouyahia","Ain El Ibel","Ain Soltane","Arib","Barbouche","Bathia","Belaas","Ben Allal","Bir Ould Khelifa","Bordj Emir Khaled","Boumedfaa","Bourached","Djelida","Djemaa Ouled Cheikh","Djendel","El Abadia","El Amra","El Attaf","El Maine","Hammam Righa","Hassania","Hassasna","Khemis Miliana","Mekhatria","Miliana","Oued Chendefa","Oued Djemaa","Rouina","Sidi Lakhdar","Tacheta Zegagha","Tarik Ibn Ziad","Tiberkanine","Zeddine"],"offices":[]},"naama":{"name":"النعامة Naama 45","matricule":"45","office":0,"home":0,"baladiat":["Naama","Ain Ben Khelil","Ain Sefra","Asla","Djenienne Bourezg","El Biodh","Kasdir","Mekmen Ben Amar","Mecheria","Moghrar","Sfissifa","Tiout"],"offices":[]},"ain_temouchent":{"name":"عين تموشنت Ain Temouchent 46","matricule":"46","office":0,"home":0,"baladiat":["Ain Temouchent","Aghlal","Ain El Arbaa","Ain Kihal","Ain Tolba","Aoubellil","Beni Saf","Bouzedjar","Chaabat El Leham","Chentouf","El Amria","El Maleh","El Messaid","Emir Abdelkader","Hammam Bouhadjar","Hassasna","Hassi El Ghella","Oued Berkèche","Oued Sabah","Ouled Boudjemaa","Ouled Kihal","Oulhaça El Gheraba","Sidi Ben Adda","Sidi Boumedienne","Sidi Ouriache","Sidi Safi","Tamzoura","Terga"],"offices":[]},"ghardaia":{"name":"غرداية Ghardaia 47","matricule":"47","office":0,"home":0,"baladiat":["Ghardaia","Berriane","Bounoura","Dhayet Bendhahoua","El Atteuf","El Guerrara","Mansoura","Metlili","Sebseb","Zelfana"],"offices":[]},"relizane":{"name":"غليزان Relizane 48","matricule":"48","office":0,"home":0,"baladiat":["Relizane","Ain Rahma","Ain Tarek","Ammi Moussa","Belassel Bouzegza","Ben Daoud","Beni Dergoun","Beni Zentis","Dar Ben Abdellah","Djidiouia","El Guettar","El Hammadna","El Hassi","El Matmar","El Ouldja","Had Echkalla","Hamri","Kalaa","Lahlef","Mazouna","Mediouna","Mendes","Merdja Sidi Abed","Ouarizane","Oued El Djemaa","Oued Essalem","Oued Rhiou","Ouled Aiche","Ouled Sidi Mihoub","Ramka","Sidi Khettab","Sidi Lazreg","Sidi Mhamed Benaouda","Sidi M'hamed Benali","Sidi Saada","Souk El Had","Yellel","Zemmora"],"offices":[]},"timimoun":{"name":"تيميمون Timimoun 49","matricule":"49","office":0,"home":0,"baladiat":["Timimoun","Ouled Aissa","Ouled Said","Tinerkouk"],"offices":[]},"bordj_baji_mokhtar":{"name":"برج باجي مختار Bordj Badji Mokhtar 50","matricule":"50","office":0,"home":0,"baladiat":["Bordj Badji Mokhtar","Timiaouine"],"offices":[]},"ouled_djellal":{"name":"أولاد جلال Ouled Djellal 51","matricule":"51","office":0,"home":0,"baladiat":["Ouled Djellal","Ech Chaïba","Doucen","Ras El Miaad","Sidi Khaled"],"offices":[]},"beni_abbes":{"name":"بني عباس Beni Abbes 52","matricule":"52","office":0,"home":0,"baladiat":["Beni Abbes","Beni Ikhlef","El Ouata","Igli","Kerzaz","Ksabi","Ouled Khoudir","Tabelbala","Tamtert","Timoudi"],"offices":[]},"in_salah":{"name":"عين صالح In Salah 53","matricule":"53","office":0,"home":0,"baladiat":["In Salah","Foggaret Ezzoua","In Ghar"],"offices":[]},"in_guezzam":{"name":"عين قزام In Guezzam 54","matricule":"54","office":0,"home":0,"baladiat":["In Guezzam","Tin Zouatine"],"offices":[]},"touggourt":{"name":"تقرت Touggourt 55","matricule":"55","office":0,"home":0,"baladiat":["Touggourt","Benaceur","Bled El Abed","El Alia","El Hadjira","M'ghaier","Moggar","Nezla","Sidi Slimane","Tebesbest","Temacine","Zaouia El Abidia"],"offices":[]},"djanet":{"name":"جانت Djanet 56","matricule":"56","office":0,"home":0,"baladiat":["Djanet","Bordj El Haouas"],"offices":[]},"el_meghaier":{"name":"المغير El Meghaier 57","matricule":"57","office":0,"home":0,"baladiat":["El Mghair","Djamaa","El Mhara","Oum Touyour","Sidi Amrane","Sidi Khelil","Still","Tenedla"],"offices":[]},"el_meniaa":{"name":"المنيعة El Meniaa 58","matricule":"58","office":0,"home":0,"baladiat":["El Meniaa","Hassi El Gara","Hassi Fehal"],"offices":[]}};
+
+</script>
+<script>
+/* ============================================================
+   منطق صفحة الهبوط — Vanilla JS
+   يبني الصفحة من CONFIG و WILAYAS، يرسل الطلب إلى Google Sheets،
+   ويطلق أحداث بيكسل فيسبوك ثم ينتقل إلى صفحة الشكر.
+   ============================================================ */
+window.startLanding = function () {
+  'use strict';
+  var C = window.CONFIG, W = window.WILAYAS || {};
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  /* ─── بيكسل فيسبوك (التهيئة) ─── */
+  var FB = (C.FB_PIXEL_ID || '').trim();
+  if (FB) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    try { fbq('init', FB); fbq('track', 'PageView'); } catch(e){}
+  }
+  function fb(ev, data){ if(FB && typeof fbq!=='undefined'){ try{ data?fbq('track',ev,data):fbq('track',ev); }catch(e){} } }
+
+  /* ─── الألوان ─── */
+  var rs = document.documentElement.style;
+  rs.setProperty('--pri', C.colors.primary);
+  rs.setProperty('--btn', C.colors.button);
+  rs.setProperty('--total', C.colors.total);
+  rs.setProperty('--page', C.colors.page_bg);
+
+  var cur = C.currency;
+  function money(n){ n = Math.round(n||0); return '\u2066' + n + ' ' + cur + '\u2069'; }
+
+  var state = { delivery: 'office', qty: 1, variants: {}, _sub:0, _del:0, _tot:0, _unit:C.price };
+
+  /* ─── رأس الصفحة ─── */
+  document.title = C.product_name;
+  $('pName').textContent = C.product_name;
+  $('soName').textContent = C.product_name;
+  $('soPrice').textContent = money(C.price);
+  $('soBtn').textContent = C.txt_submit + ' 🛒';
+
+  var ph = '<span class="now">' + esc(money(C.price)) + '</span>';
+  if (C.old_price > C.price && C.price > 0) {
+    ph += '<span class="old">' + esc(money(C.old_price)) + '</span>';
+    ph += '<span class="off">-' + Math.round((C.old_price - C.price) / C.old_price * 100) + '%</span>';
+  }
+  $('pPrice').innerHTML = ph;
+
+  var g = $('gallery');
+  (C.images || []).forEach(function (src, i) {
+    var img = document.createElement('img');
+    img.id = 'lpimg-' + i; img.src = src; img.alt = C.product_name; img.loading = 'lazy';
+    g.appendChild(img);
+  });
+
+  if ((C.long_desc || '').trim()) { $('descBox').style.display = 'block'; $('descBody').textContent = C.long_desc; }
+
+  /* ─── بناء الاستمارة ───
+     الترتيب المطلوب: (1) العروض  (2) المتغيّرات  ثم  (3) حقول الطلب */
+  var F = C.fields, html = [];
+  function fShow(k){ return F[k] && F[k].show; }
+  function fReq(k){ return F[k] && F[k].req; }
+  function star(k){ return fReq(k) ? ' <span class="req">*</span>' : ''; }
+
+  var offersOn = C.offers_enabled && (C.offers||[]).length;
+  var variantsOn = C.variants_enabled && (C.variants||[]).length;
+
+  // (1) العروض — فوق الاستمارة
+  if (offersOn) {
+    var ofh = '<div class="sec-head">اختر العرض</div><div class="offers" id="offers">';
+    C.offers.forEach(function (of, oi) {
+      if (!(of.name||'').trim()) return;
+      ofh += '<div class="offer '+(oi===0?'on':'')+'" data-i="'+oi+'" data-name="'+esc(of.name)+'" data-price="'+(parseFloat(of.price)||0)+'">';
+      ofh += '<span class="dot"></span><span class="ot">'+esc(of.name)+'</span>';
+      if ((of.badge||'').trim()) ofh += '<span class="obadge">'+esc(of.badge)+'</span>';
+      ofh += '<span class="op">'+esc(money(of.price))+'</span></div>';
+    });
+    ofh += '</div>';
+    html.push(ofh);
+  }
+
+  // (2) المتغيّرات — فوق الاستمارة
+  if (variantsOn) {
+    (C.variants || []).forEach(function (v, vi) {
+      if (!v.name || !(v.options||[]).length) return;
+      var o = '<div class="sec-head">' + esc(v.name) + (v.required?' <span class="req">*</span>':'') + '</div>';
+      o += '<div class="varopts" data-var="'+vi+'" data-vname="'+esc(v.name)+'" data-req="'+(v.required?1:0)+'" data-multi="'+(v.multiple?1:0)+'">';
+      v.options.forEach(function (opt) {
+        var p = String(opt).split('|');
+        var oName = (p[0]||'').trim(); if (!oName) return;
+        var oPrice = p[1] ? parseFloat(String(p[1]).replace(/[^0-9.]/g,''))||0 : 0;
+        o += '<span class="varopt" data-opt="'+esc(oName)+'" data-price="'+oPrice+'">'+esc(oName)+(oPrice>0?' <b class="vp">'+esc(money(oPrice))+'</b>':'')+'</span>';
+      });
+      o += '</div>';
+      html.push(o);
+    });
+  }
+
+  // الكمية (فقط عند عدم وجود عروض)
+  if (!offersOn && fShow('qty'))
+    html.push('<div class="sec-head">الكمية</div><div class="qtyrow"><button type="button" id="qtyMinus">−</button><input type="number" id="f_qty" value="1" min="1" readonly><button type="button" id="qtyPlus">+</button></div>');
+
+  // (3) حقول الطلب — العنوان والنصّ التعريفي يظهران هنا (بداية بطاقة التوصيل)
+  html.push('<div class="sec-head">'+esc(C.txt_form_title)+'</div>');
+  if ((C.txt_form_sub||'').trim()) html.push('<p class="sub" style="margin:4px 0 2px">'+esc(C.txt_form_sub)+'</p>');
+  // حقل فخّ لمكافحة السبام (مخفي عن البشر، تملؤه الروبوتات)
+  html.push('<input type="text" id="hp_field" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">');
+
+  if (fShow('name'))
+    html.push('<label>الاسم الكامل'+star('name')+'</label><input type="text" id="f_name" autocomplete="name" placeholder="اكتب اسمك الكامل"><div class="ferr" id="e_name">الاسم مطلوب</div>');
+
+  if (fShow('phone'))
+    html.push('<label>رقم الهاتف'+star('phone')+'</label><input type="tel" id="f_phone" inputmode="numeric" autocomplete="tel" placeholder="0xxxxxxxxx" dir="ltr" style="text-align:right"><div class="ferr" id="e_phone">رقم الهاتف غير صحيح</div>');
+
+  if (fShow('wilaya')) {
+    var opts = '<option value="">— اختر الولاية —</option>';
+    Object.keys(W).forEach(function (wk) { opts += '<option value="' + esc(wk) + '">' + esc(W[wk].name) + '</option>'; });
+    html.push('<label>الولاية'+star('wilaya')+'</label><select id="f_wilaya">'+opts+'</select><div class="ferr" id="e_wilaya">الولاية مطلوبة</div>');
+  }
+
+  if (fShow('baladia'))
+    html.push('<div id="baladiaWrap"><label>البلدية'+star('baladia')+'</label><select id="f_baladia"><option value="">— اختر البلدية —</option></select><div class="ferr" id="e_baladia">البلدية مطلوبة</div></div>');
+
+  if (fShow('address'))
+    html.push('<div id="addressWrap"><label>العنوان بالتفصيل'+star('address')+'</label><input type="text" id="f_address" autocomplete="street-address" placeholder="الحي، الشارع، رقم المنزل..."><div class="ferr" id="e_address">العنوان مطلوب</div></div>');
+
+  // التوصيل
+  html.push('<label>'+esc(C.txt_delivery_lbl)+'</label><div class="deliv" id="deliv">'
+    +'<div class="d on" data-t="office">🏢 للمكتب <small id="dp_office">—</small></div>'
+    +'<div class="d" data-t="home">🏠 للمنزل <small id="dp_home">—</small></div></div>'
+    +'<div id="officeWrap" style="display:none"><label>مكتب التوصيل</label><select id="f_office"><option value="">— اختر المكتب —</option></select></div>');
+
+  // الملخّص
+  html.push('<div class="summary" id="summary">'
+    +'<div class="r"><span>'+esc(C.txt_summary)+'</span><span id="s_offer">—</span></div>'
+    +'<div class="r"><span>سعر المنتج</span><span id="s_sub">—</span></div>'
+    +'<div class="r"><span>سعر التوصيل</span><span id="s_del">—</span></div>'
+    +'<div class="r tot"><span>المجموع الكلي</span><b id="s_tot">—</b></div></div>');
+
+  html.push('<button class="submit-btn" id="submitBtn">'+esc(C.txt_submit)+' 🚀</button><div id="msg"></div>');
+
+  $('formFields').innerHTML = html.join('');
+
+  /* ─── المنطق ─── */
+  function val(id){ var e=$(id); return e?e.value.trim():''; }
+  function curW(){ var w=$('f_wilaya'); return (w&&w.value)?W[w.value]:null; }
+  function wName(){ var w=$('f_wilaya'); return (w&&w.value&&W[w.value])?W[w.value].name:''; }
+
+  // العروض
+  Array.prototype.forEach.call(document.querySelectorAll('#offers .offer'), function (el) {
+    el.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#offers .offer'), function(x){x.classList.remove('on');});
+      el.classList.add('on'); recalc();
+    });
+  });
+
+  // الكمية
+  if ($('qtyPlus')) $('qtyPlus').addEventListener('click', function(){ chQty(1); });
+  if ($('qtyMinus')) $('qtyMinus').addEventListener('click', function(){ chQty(-1); });
+  function chQty(d){ var q=$('f_qty'); if(!q)return; state.qty=Math.max(1,(parseInt(q.value)||1)+d); q.value=state.qty; recalc(); }
+
+  // المتغيّرات
+  function varPrice(){ var s=0; Array.prototype.forEach.call(document.querySelectorAll('.varopt.on'),function(x){s+=parseFloat(x.dataset.price)||0;}); return s; }
+  Array.prototype.forEach.call(document.querySelectorAll('.varopts'), function (grp) {
+    var multi = grp.dataset.multi === '1';
+    Array.prototype.forEach.call(grp.querySelectorAll('.varopt'), function (o) {
+      o.addEventListener('click', function () {
+        if (multi) {
+          o.classList.toggle('on');
+          var sel = []; Array.prototype.forEach.call(grp.querySelectorAll('.varopt.on'), function(x){sel.push(x.dataset.opt);});
+          if (sel.length) state.variants[grp.dataset.vname] = sel.join('، '); else delete state.variants[grp.dataset.vname];
+        } else {
+          Array.prototype.forEach.call(grp.querySelectorAll('.varopt'), function(x){x.classList.remove('on');});
+          o.classList.add('on'); state.variants[grp.dataset.vname] = o.dataset.opt;
+        }
+        grp.style.outline=''; recalc();
+      });
+    });
+  });
+
+  // التوصيل
+  Array.prototype.forEach.call(document.querySelectorAll('#deliv .d'), function (el) {
+    el.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#deliv .d'), function(x){x.classList.remove('on');});
+      el.classList.add('on'); state.delivery = el.dataset.t; onDelivery(); recalc();
+    });
+  });
+  // سعر التوصيل: الافتراضي من الإعدادات، مع تخصيص حسب رقم الولاية
+  function wPrices(){
+    var w=curW(); if(!w) return null;
+    var def = C.delivery_default || {office:0,home:0};
+    var ov  = (C.delivery_prices||{})[w.matricule];
+    return {
+      office: (ov && ov.office!=null) ? ov.office : (w.office || def.office || 0),
+      home:   (ov && ov.home!=null)   ? ov.home   : (w.home   || def.home   || 0)
+    };
+  }
+  function delCost(){ if(C.free_delivery)return 0; var pr=wPrices(); if(!pr)return 0; return state.delivery==='home'?pr.home:pr.office; }
+  function onDelivery(){
+    var w=curW(), offW=$('officeWrap'), balW=$('baladiaWrap'), offSel=$('f_office');
+    if (offW) {
+      if (state.delivery==='office' && w && w.offices && w.offices.length) {
+        offW.style.display='block'; offSel.innerHTML='<option value="">— اختر المكتب —</option>';
+        w.offices.forEach(function(o){ var op=document.createElement('option'); op.value=o; op.textContent=o; offSel.appendChild(op); });
+      } else { offW.style.display='none'; }
+    }
+    if (balW) balW.style.display = (state.delivery==='office' && C.hide_baladia_for_office) ? 'none' : 'block';
+  }
+
+  // الولاية → البلديات + الأسعار
+  var wSel = $('f_wilaya');
+  if (wSel) wSel.addEventListener('change', function () {
+    var w = curW(), bal = $('f_baladia');
+    if (bal) {
+      bal.innerHTML = '<option value="">— اختر البلدية —</option>';
+      if (w && w.baladiat) w.baladiat.forEach(function (bn) { var o=document.createElement('option'); o.value=bn; o.textContent=bn; bal.appendChild(o); });
+    }
+    var dpo=$('dp_office'), dph=$('dp_home'), pr=wPrices();
+    if (pr) { dpo.textContent=C.free_delivery?'مجاني':money(pr.office); dph.textContent=C.free_delivery?'مجاني':money(pr.home); }
+    else { dpo.textContent='—'; dph.textContent='—'; }
+    onDelivery(); recalc(); maybeAbandon();
+  });
+
+  // الهاتف + حدث Lead + السلة المتروكة
+  var phEl = $('f_phone'), leadFired=false;
+  function phoneOK(v){ v=(v||'').replace(/\s/g,''); var p=(C.phone_prefixes||['5','6','7']).join(''); return new RegExp('^(0['+p+']\\d{8}|213['+p+']\\d{8})$').test(v); }
+  if (phEl) phEl.addEventListener('input', function(){
+    this.value=this.value.replace(/[^\d]/g,'');
+    if(phoneOK(this.value)){ if(!leadFired){ leadFired=true; fb('Lead'); } maybeAbandon(); }
+  });
+
+  /* ─── السلة المتروكة ─── */
+  var orderSent=false, abandonSent=false, abandonTimer=null;
+  function abandonData(){
+    return {
+      secret: C.SHEET_SECRET || '', id: 'AB'+Date.now(),
+      created_at: new Date().toLocaleString('sv-SE'),
+      product: C.product_name,
+      name: val('f_name'), phone: val('f_phone'),
+      wilaya: wName(), baladia: val('f_baladia'), office: val('f_office'), address: val('f_address'),
+      qty: offersOn?1:state.qty, offer_name: (document.querySelector('#offers .offer.on')||{dataset:{}}).dataset.name||'',
+      variants: Object.keys(state.variants).map(function(k){return k+': '+state.variants[k];}).join(' | '),
+      unit_price: state._unit, delivery_type: state.delivery==='home'?'منزل':'مكتب',
+      delivery_cost: state._del, total: state._tot,
+      source: new URLSearchParams(location.search).get('utm_source') || 'صفحة الهبوط',
+      status: 'سلة متروكة'
+    };
+  }
+  function sendAbandon(){
+    if(!C.abandoned_cart || abandonSent || orderSent) return;
+    if(!phEl || !phoneOK(phEl.value)) return;
+    if(!C.SHEET_URL){ console.log('سلة متروكة (تجربة):', abandonData()); abandonSent=true; return; }
+    abandonSent=true;
+    try{
+      var body=JSON.stringify(abandonData());
+      if(navigator.sendBeacon) navigator.sendBeacon(C.SHEET_URL, new Blob([body],{type:'text/plain'}));
+      else fetch(C.SHEET_URL,{method:'POST',mode:'no-cors',body:body,keepalive:true});
+    }catch(e){}
+  }
+  function maybeAbandon(){
+    if(!C.abandoned_cart || abandonSent || orderSent) return;
+    if(!phEl || !phoneOK(phEl.value)) return;
+    if(abandonTimer) clearTimeout(abandonTimer);
+    abandonTimer=setTimeout(sendAbandon, Math.max(0,(C.abandon_delay||20))*1000);
+  }
+  // عند مغادرة الصفحة نرسل فوراً (إن لم يُكمل الطلب)
+  addEventListener('pagehide', sendAbandon);
+  addEventListener('beforeunload', sendAbandon);
+
+  // الملخّص
+  function recalc(){
+    var vp=varPrice(), sub, unit;
+    if (offersOn) {
+      var el=document.querySelector('#offers .offer.on');
+      unit = el?parseFloat(el.dataset.price):C.price; sub=unit+vp;
+      $('s_offer').textContent = el?el.dataset.name:'—';
+    } else {
+      unit = C.price + vp; sub = unit*state.qty;
+      $('s_offer').textContent = state.qty+' × '+money(unit);
+    }
+    var del=delCost(), tot=sub+del;
+    $('s_sub').textContent = money(sub);
+    $('s_del').textContent = C.free_delivery?'مجاني':(curW()?money(del):'حسب الولاية');
+    $('s_tot').textContent = money(tot);
+    state._sub=sub; state._del=del; state._tot=tot; state._unit=unit;
+  }
+  recalc();
+
+  function showErr(id,on){ var e=$('e_'+id),f=$('f_'+id); if(e)e.classList.toggle('show',on); if(f)f.classList.toggle('err',on); }
+
+  function submitOrder(){
+    // حماية: إن امتلأ حقل الفخّ فهو روبوت — نتجاهل بصمت
+    var hp=$('hp_field'); if(hp && hp.value){ return; }
+
+    var m=$('msg'); m.className=''; m.textContent=''; var ok=true;
+    if (fReq('name'))   { if(!val('f_name')){ showErr('name',true); ok=false; } else showErr('name',false); }
+    if (fShow('phone')) { if(!phoneOK(val('f_phone'))){ showErr('phone',true); ok=false; } else showErr('phone',false); }
+    if (fReq('wilaya')) { if(!val('f_wilaya')){ showErr('wilaya',true); ok=false; } else showErr('wilaya',false); }
+    if (fReq('baladia')){ var bw=$('baladiaWrap'); if(bw&&bw.style.display!=='none'&&!val('f_baladia')){ showErr('baladia',true); ok=false; } else showErr('baladia',false); }
+    if (fReq('address')){ if(!val('f_address')){ showErr('address',true); ok=false; } else showErr('address',false); }
+    Array.prototype.forEach.call(document.querySelectorAll('.varopts'), function(grp){
+      if (grp.dataset.req==='1' && !state.variants[grp.dataset.vname]) { ok=false; grp.style.outline='2px solid #ef4444'; }
+      else grp.style.outline='';
+    });
+    if (!ok) {
+      m.className='e'; m.textContent='⚠️ يرجى إكمال الحقول المطلوبة';
+      var first=document.querySelector('.ferr.show, .err, .varopts[style*="2px solid"]') || $('ofrm');
+      if (first) window.scrollTo({ top: first.getBoundingClientRect().top+window.pageYOffset-100, behavior:'smooth' });
+      return;
+    }
+
+    var offerName = offersOn ? (document.querySelector('#offers .offer.on')||{dataset:{}}).dataset.name : 'عرض عادي';
+    var varStr = Object.keys(state.variants).map(function(k){return k+': '+state.variants[k];}).join(' | ');
+    var oid = 'LP' + Date.now();
+    var order = {
+      secret: C.SHEET_SECRET || '', id: oid,
+      created_at: new Date().toLocaleString('sv-SE'),
+      product: C.product_name,
+      name: val('f_name'), phone: val('f_phone'),
+      wilaya: wName(), baladia: val('f_baladia'), office: val('f_office'), address: val('f_address'),
+      qty: offersOn ? 1 : state.qty,
+      offer_name: offerName, variants: varStr,
+      unit_price: state._unit,
+      delivery_type: state.delivery==='home'?'منزل':'مكتب',
+      delivery_cost: state._del, total: state._tot,
+      source: new URLSearchParams(location.search).get('utm_source') || 'صفحة الهبوط',
+      status: 'جديد'
+    };
+
+    // منع إرسال السلة المتروكة بعد طلب حقيقي
+    orderSent=true; if(abandonTimer) clearTimeout(abandonTimer);
+
+    // أحداث البيكسل قبل التحويل
+    fb('AddToCart'); fb('InitiateCheckout');
+
+    var btn=$('submitBtn'); btn.disabled=true; btn.textContent='⏳ جارٍ الإرسال...';
+
+    function go(){
+      // الانتقال إلى صفحة الشكر (تُطلق فيها Purchase + CompleteRegistration)
+      location.href = 'thanks.html?id='+encodeURIComponent(oid)+'&total='+encodeURIComponent(state._tot)+'&cur='+encodeURIComponent(cur);
+    }
+    function fail(){ m.className='e'; m.textContent='⚠️ تعذّر إرسال الطلب، تحقّق من الاتصال وحاول مجدداً'; btn.disabled=false; btn.textContent=C.txt_submit+' 🚀'; }
+
+    if (!C.SHEET_URL) { console.warn('SHEET_URL فارغ — لم يُرسل الطلب فعلياً.'); console.log('الطلب:', order); setTimeout(go, 400); return; }
+    fetch(C.SHEET_URL, { method:'POST', mode:'no-cors', body: JSON.stringify(order) }).then(go).catch(fail);
+  }
+
+  $('submitBtn').addEventListener('click', submitOrder);
+
+  $('soBtn').addEventListener('click', function () {
+    var f=$('ofrm'); if(!f)return;
+    window.scrollTo({ top: f.getBoundingClientRect().top+window.pageYOffset-70, behavior:'smooth' });
+  });
+
+  (function stickyToggle(){
+    var bar=$('stickyBar'), form=$('ofrm'); if(!bar||!form)return;
+    function t(){ var rr=form.getBoundingClientRect(); var vis=rr.top<(innerHeight-120)&&rr.bottom>120; bar.style.transform=vis?'translateY(120%)':'translateY(0)'; }
+    addEventListener('scroll',t,{passive:true}); addEventListener('resize',t); t();
+  })();
+
+  onDelivery();
+};
+
+</script>
+<script>
+/* ============================================================
+   تشغيل صفحة المنتج: يقرأ ?p=<id>، يحمّل إعدادات المتجر + المنتج من
+   Supabase، يدمجهما ويعرض صفحة الهبوط. يعمل دائماً (احتياطي عند الفشل).
+   ============================================================ */
+(function () {
+  var U = (window.SUPABASE_URL || '').replace(/\/+$/, '');
+  var K = window.SUPABASE_ANON_KEY || '';
+  var STORE = window.STORE_DEFAULT || {};
+  var PDEF = window.PRODUCTS_DEFAULT || [];
+  var pid = new URLSearchParams(location.search).get('p');
+
+  function build(store, prod) {
+    window.CONFIG = Object.assign({}, STORE, store || {}, prod || {});
+    window.startLanding();
+  }
+  function defProd() {
+    if (pid) { for (var i = 0; i < PDEF.length; i++) if (PDEF[i].id === pid) return PDEF[i]; }
+    return PDEF[0] || {};
+  }
+  function fallback() { build({}, defProd()); }
+
+  if (!U || !K) { fallback(); return; }
+  var done = false, t = setTimeout(function () { if (!done) { done = true; fallback(); } }, 4000);
+  var H = { apikey: K, Authorization: 'Bearer ' + K };
+
+  Promise.all([
+    fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    pid ? fetch(U + '/rest/v1/products?id=eq.' + encodeURIComponent(pid) + '&select=id,active,data', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null)
+  ]).then(function (res) {
+    if (done) return; done = true; clearTimeout(t);
+    var store = (res[0] && res[0][0] && res[0][0].data && Object.keys(res[0][0].data).length) ? res[0][0].data : {};
+    var prow = (res[1] && res[1][0]) ? res[1][0] : null;
+    var prod;
+    if (prow && prow.data) { prod = Object.assign({}, prow.data); prod.id = prow.id; }
+    else { prod = defProd(); }
+    build(store, prod);
+  }).catch(function () { if (done) return; done = true; clearTimeout(t); fallback(); });
+})();
+
+</script>
+</body>
+</html>
