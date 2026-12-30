@@ -122,6 +122,7 @@ window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
 /* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
 window.STORE_DEFAULT = {
   store_name: "متجري",
+  logo: "",          // شعار المتجر (يُرفع من اللوحة — يظهر في الأعلى بالمنتصف)
   currency: "دج",
 
   /* الربط */
@@ -398,7 +399,13 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function renderStore() {
     var c = store, col = c.colors || {}, H = '';
     H += '<div style="text-align:center;margin-bottom:12px"><button class="btn" id="saveStore" style="padding:12px 40px">💾 حفظ إعدادات المتجر</button></div>';
-    H += sec('المتجر والربط', fText('اسم المتجر', 's_store', c.store_name) + '<div class="grid2">' + fText('العملة', 's_cur', c.currency) + fText('رقم بيكسل فيسبوك', 's_fb', c.FB_PIXEL_ID) + '</div>' + fText('رابط Google Sheet (‎/exec‎)', 's_sheet', c.SHEET_URL), true);
+    H += sec('المتجر والربط', fText('اسم المتجر', 's_store', c.store_name)
+      + '<label>شعار المتجر (يظهر بالأعلى في المنتصف)</label>'
+      + '<div id="logoBox"></div>'
+      + '<input type="file" id="s_logo_file" accept="image/*">'
+      + '<p class="muted">يُصغَّر الشعار تلقائياً. يُفضّل PNG بخلفية شفافة.</p>'
+      + '<div class="grid2">' + fText('العملة', 's_cur', c.currency) + fText('رقم بيكسل فيسبوك', 's_fb', c.FB_PIXEL_ID) + '</div>'
+      + fText('رابط Google Sheet (‎/exec‎)', 's_sheet', c.SHEET_URL), true);
     H += sec('النصوص', fText('عنوان الاستمارة', 's_ft', c.txt_form_title) + fText('النص التعريفي', 's_fs', c.txt_form_sub) + fText('عنوان التوصيل', 's_dl', c.txt_delivery_lbl) + '<div class="grid2">' + fText('عنوان الملخّص', 's_sm', c.txt_summary) + fText('نص زر الطلب', 's_sub', c.txt_submit) + '</div>');
     H += sec('الألوان', '<div class="grid2">' + fColor('اللون الأساسي', 's_c1', col.primary) + fColor('زر الطلب', 's_c2', col.button) + fColor('السعر الإجمالي', 's_c3', col.total) + fColor('خلفية الصفحة', 's_c4', col.page_bg) + '</div>');
     var fl = c.fields || {}, fk = [['name','الاسم'],['phone','الهاتف'],['wilaya','الولاية'],['baladia','البلدية'],['address','العنوان'],['qty','الكمية']], fh = '';
@@ -419,10 +426,41 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     Object.keys(ov).forEach(function (mk) { addOverride(mk, ov[mk]); });
     $('#addOv').addEventListener('click', function () { addOverride('', { office:0, home:0 }); });
     $('#saveStore').addEventListener('click', saveStore);
+    // الشعار
+    renderLogoBox();
+    $('#s_logo_file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) handleLogo(e.target.files[0]); });
+  }
+  function renderLogoBox() {
+    var box = $('#logoBox'); if (!box) return;
+    if (store.logo) {
+      box.innerHTML = '<div style="display:flex;align-items:center;gap:12px;margin:6px 0">'
+        + '<img src="' + store.logo + '" style="max-height:56px;max-width:150px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px">'
+        + '<button type="button" class="btn danger sm" id="rmLogo">حذف الشعار</button></div>';
+      $('#rmLogo').addEventListener('click', function () { store.logo = ''; renderLogoBox(); });
+    } else { box.innerHTML = '<p class="muted">لا يوجد شعار — سيظهر اسم المتجر بدلاً منه.</p>'; }
+  }
+  function handleLogo(file) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 300, w = img.width, h = img.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        var data;
+        try { data = cv.toDataURL('image/webp', 0.82); if (data.indexOf('data:image/webp') !== 0) throw 0; } // صغير + يدعم الشفافية
+        catch (e) { try { data = cv.toDataURL('image/png'); } catch (e2) { data = ev.target.result; } }
+        store.logo = data;
+        renderLogoBox(); toast('تم اختيار الشعار — اضغط حفظ');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
   function saveStore() {
     var c = JSON.parse(JSON.stringify(store));
-    c.store_name = val('s_store'); c.currency = val('s_cur'); c.FB_PIXEL_ID = val('s_fb'); c.SHEET_URL = val('s_sheet');
+    c.store_name = val('s_store'); c.logo = store.logo || ''; c.currency = val('s_cur'); c.FB_PIXEL_ID = val('s_fb'); c.SHEET_URL = val('s_sheet');
     c.txt_form_title = val('s_ft'); c.txt_form_sub = val('s_fs'); c.txt_delivery_lbl = val('s_dl'); c.txt_summary = val('s_sm'); c.txt_submit = val('s_sub');
     c.colors = { primary: val('s_c1'), button: val('s_c2'), total: val('s_c3'), page_bg: val('s_c4') };
     c.fields = {};
