@@ -361,7 +361,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     h += '<div class="card" open><div class="body"><label class="chk"><input type="checkbox" id="p_vars_en" ' + (d.variants_enabled ? 'checked' : '') + '> تفعيل المتغيّرات</label>'
       + '<p class="muted">الخيارات: خيار في كل سطر. لسعر إضافي: الخيار|السعر (مثال: XXL|200)</p>'
       + '<div id="variantsList"></div><button type="button" class="btn sec sm" id="addVariant">➕ إضافة متغيّر</button></div></div>';
-    h += '<div style="text-align:center;margin:18px 0"><button class="btn" id="saveProduct" style="padding:14px 40px">💾 حفظ المنتج</button></div>';
+    h += '<div style="text-align:center;margin:18px 0"><button class="btn" id="saveProduct" style="padding:14px 40px">💾 حفظ المنتج</button><div class="err-msg" id="saveErr" style="text-align:center"></div></div>';
 
     $('#adminBody').innerHTML = h;
     (d.offers || []).forEach(addOffer);
@@ -425,14 +425,17 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
         required: r.querySelector('.v-req').checked ? 1 : 0, multiple: r.querySelector('.v-multi').checked ? 1 : 0 });
     });
     if (!data.product_name) { toast('اكتب اسم المنتج', true); return; }
-    var row = { data: data, active: $('#p_active').checked, sort: num('p_sort') };
-    if (id) row.id = id;
-    $('#saveProduct').disabled = true;
-    sb.from('products').upsert(row).then(function (res) {
-      $('#saveProduct').disabled = false;
-      if (res.error) { toast('تعذّر الحفظ: ' + res.error.message, true); return; }
+    var fields = { data: data, active: $('#p_active').checked, sort: num('p_sort') };
+    var btn = $('#saveProduct'); btn.disabled = true; var oldTxt = btn.textContent; btn.textContent = '⏳ جارٍ الحفظ...';
+    if ($('#saveErr')) $('#saveErr').textContent = '';
+    function done(res) {
+      btn.disabled = false; btn.textContent = oldTxt;
+      if (res && res.error) { var m = 'تعذّر الحفظ: ' + res.error.message + (res.error.hint ? ' — ' + res.error.hint : ''); if ($('#saveErr')) $('#saveErr').textContent = m; toast(m, true); return; }
       toast('✅ تم حفظ المنتج'); loadProducts();
-    });
+    }
+    function failed(e) { btn.disabled = false; btn.textContent = oldTxt; var m = 'خطأ في الحفظ: ' + ((e && e.message) || e); if ($('#saveErr')) $('#saveErr').textContent = m; toast(m, true); }
+    var q = id ? sb.from('products').update(fields).eq('id', id) : sb.from('products').insert(fields);
+    try { q.then(done).catch(failed); } catch (e) { failed(e); }
   }
 
   /* ============================================================
