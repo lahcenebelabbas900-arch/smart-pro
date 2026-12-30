@@ -149,8 +149,6 @@ img{max-width:100%;display:block}
       <h1 id="pName"></h1>
       <div class="prow" id="pPrice"></div>
       <div class="ofrm" id="ofrm">
-        <h3 id="formTitle"></h3>
-        <p class="sub" id="formSub"></p>
         <div id="formFields"></div>
       </div>
     </div>
@@ -176,7 +174,7 @@ window.CONFIG = {
 
   /* ─── 1) ربط Google Sheets ───
      الصق رابط تطبيق الويب (ينتهي بـ /exec). اتركه فارغاً للتجربة. */
-  SHEET_URL:    "https://script.google.com/macros/s/AKfycbzXd6JlHRK5uMqfqhb8D8JK--6tu6ZoFKNNTBq24G6sv4871pbJIW-L3YqkNIsQwNmN/exec",
+  SHEET_URL:    "",
   SHEET_SECRET: "",   // اتركه فارغاً (أبسط وأضمن). إن استعملته، يجب أن يطابق SECRET داخل سكربت قوقل
 
   /* ─── 2) بيكسل فيسبوك ───
@@ -232,9 +230,9 @@ window.CONFIG = {
        أزِل علامة // لتفعيل السطر وعدّل القيم. أي ولاية غير مذكورة تأخذ الافتراضي. */
   delivery_default: { office: 400, home: 600 },
   delivery_prices: {
-     "16": { office: 350, home: 500 },   // الجزائر
-    "31": { office: 400, home: 650 },   // وهران
-    "06": { office: 500, home: 800 },   // بجاية
+    // "16": { office: 350, home: 500 },   // الجزائر
+    // "31": { office: 400, home: 650 },   // وهران
+    // "06": { office: 500, home: 800 },   // بجاية
   },
 
   /* ─── 8) النصوص ─── */
@@ -310,8 +308,6 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   $('pName').textContent = C.product_name;
   $('soName').textContent = C.product_name;
   $('soPrice').textContent = money(C.price);
-  $('formTitle').textContent = C.txt_form_title;
-  $('formSub').textContent = C.txt_form_sub;
   $('soBtn').textContent = C.txt_submit + ' 🛒';
 
   var ph = '<span class="now">' + esc(money(C.price)) + '</span>';
@@ -375,8 +371,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   if (!offersOn && fShow('qty'))
     html.push('<div class="sec-head">الكمية</div><div class="qtyrow"><button type="button" id="qtyMinus">−</button><input type="number" id="f_qty" value="1" min="1" readonly><button type="button" id="qtyPlus">+</button></div>');
 
-  // (3) حقول الطلب
-  html.push('<div class="sec-head">معلومات التوصيل ✍️</div>');
+  // (3) حقول الطلب — العنوان والنصّ التعريفي يظهران هنا (بداية بطاقة التوصيل)
+  html.push('<div class="sec-head">'+esc(C.txt_form_title)+'</div>');
+  if ((C.txt_form_sub||'').trim()) html.push('<p class="sub" style="margin:4px 0 2px">'+esc(C.txt_form_sub)+'</p>');
   // حقل فخّ لمكافحة السبام (مخفي عن البشر، تملؤه الروبوتات)
   html.push('<input type="text" id="hp_field" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">');
 
