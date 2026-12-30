@@ -171,7 +171,8 @@ window.STORE_DEFAULT = {
 
   /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
   order_guard_enabled: 1,     // تفعيل الحماية
-  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_limit: 1,       // عدد الطلبات المسموح بها لنفس الزبون خلال المدّة
+  order_guard_hours: 24,      // المدّة (بالساعات)
   order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
   order_guard_ip: 1,          // منع تكرار نفس عنوان IP
 
@@ -494,8 +495,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     H += sec('الحماية من الطلبات الوهمية', '<label class="chk"><input type="checkbox" id="s_og" ' + (c.order_guard_enabled?'checked':'') + '> تفعيل الحماية من الطلبات المكرّرة</label>'
       + '<label class="chk"><input type="checkbox" id="s_og_phone" ' + (c.order_guard_phone?'checked':'') + '> منع تكرار نفس رقم الهاتف</label>'
       + '<label class="chk"><input type="checkbox" id="s_og_ip" ' + (c.order_guard_ip?'checked':'') + '> منع تكرار نفس عنوان IP</label>'
-      + fNum('مدّة المنع (بالساعات)', 's_og_hours', c.order_guard_hours)
-      + '<p class="muted">يمنع إرسال أكثر من طلب بنفس الرقم/الـIP خلال المدّة المحدّدة. يُخزَّن تجزئة فقط (لا يُحفظ الرقم الحقيقي).</p>');
+      + '<div class="grid2">' + fNum('عدد الطلبات المسموح بها', 's_og_limit', c.order_guard_limit == null ? 1 : c.order_guard_limit) + fNum('خلال كم ساعة', 's_og_hours', c.order_guard_hours) + '</div>'
+      + '<p class="muted">يُسمح لكل زبون بهذا العدد من الطلبات (بنفس الرقم/الـIP) خلال المدّة، ثم يُمنع. يُخزَّن تجزئة فقط (لا يُحفظ الرقم الحقيقي).</p>');
     H += sec('صفحة «من نحن»', fArea('نص الصفحة', 's_about', c.about_text));
     H += sec('صفحة «اتصل بنا»', fText('نص تمهيدي', 's_ctext', c.contact_text)
       + '<div class="grid2">' + fText('الهاتف', 's_cphone', c.contact_phone) + fText('واتساب (مع رمز الدولة)', 's_cwa', c.contact_whatsapp) + '</div>'
@@ -561,6 +562,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.abandoned_cart = $('#s_abandon').checked?1:0; c.abandon_delay = num('s_adelay');
     c.order_guard_enabled = $('#s_og').checked?1:0; c.order_guard_phone = $('#s_og_phone').checked?1:0;
     c.order_guard_ip = $('#s_og_ip').checked?1:0; c.order_guard_hours = num('s_og_hours');
+    c.order_guard_limit = Math.max(1, num('s_og_limit'));
     c.about_text = $('#s_about').value;
     c.contact_text = val('s_ctext'); c.contact_phone = val('s_cphone'); c.contact_whatsapp = val('s_cwa');
     c.contact_email = val('s_cmail'); c.contact_address = val('s_caddr');

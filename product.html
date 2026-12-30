@@ -259,7 +259,8 @@ window.STORE_DEFAULT = {
 
   /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
   order_guard_enabled: 1,     // تفعيل الحماية
-  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_limit: 1,       // عدد الطلبات المسموح بها لنفس الزبون خلال المدّة
+  order_guard_hours: 24,      // المدّة (بالساعات)
   order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
   order_guard_ip: 1,          // منع تكرار نفس عنوان IP
 
@@ -741,17 +742,20 @@ window.startLanding = function () {
     }
     var h=0; for (var i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))>>>0; } return Promise.resolve('h'+h.toString(16));
   }
-  function localBlocked(key, hours){
-    try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); var t=m[key]; if(t && (Date.now()-t)<hours*3600000) return true; }catch(e){} return false;
+  function localCount(key, hours){
+    try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); var arr=m[key]||[]; var min=Date.now()-hours*3600000;
+      return arr.filter(function(t){ return t>=min; }).length; }catch(e){} return 0;
   }
-  function localRecord(key){ try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); m[key]=Date.now(); localStorage.setItem('lp_guard', JSON.stringify(m)); }catch(e){} }
+  function localRecord(key, hours){ try{ var m=JSON.parse(localStorage.getItem('lp_guard')||'{}'); var min=Date.now()-hours*3600000;
+    var arr=(m[key]||[]).filter(function(t){ return t>=min; }); arr.push(Date.now()); m[key]=arr; localStorage.setItem('lp_guard', JSON.stringify(m)); }catch(e){} }
   function guardCheck(phone){
     if (!C.order_guard_enabled) return Promise.resolve({blocked:false});
     var hours = C.order_guard_hours || 24;
+    var limit = Math.max(1, C.order_guard_limit || 1);   // عدد الطلبات المسموح بها
     // فحص سريع على نفس الجهاز
-    if (C.order_guard_phone && localBlocked('p'+phone, hours)) return Promise.resolve({blocked:true});
+    if (C.order_guard_phone && localCount('p'+phone, hours) >= limit) return Promise.resolve({blocked:true});
     var U=(window.SUPABASE_URL||'').replace(/\/+$/,''), K=window.SUPABASE_ANON_KEY||'';
-    if (!U || !K) { if(C.order_guard_phone) localRecord('p'+phone); return Promise.resolve({blocked:false}); }
+    if (!U || !K) { if(C.order_guard_phone) localRecord('p'+phone, hours); return Promise.resolve({blocked:false}); }
     var since = new Date(Date.now()-hours*3600000).toISOString();
     var H={ apikey:K, Authorization:'Bearer '+K, 'Content-Type':'application/json' };
     var getIP = C.order_guard_ip ? fetch('https://api.ipify.org?format=json').then(function(r){return r.json();}).then(function(d){return d.ip;}).catch(function(){return '';}) : Promise.resolve('');
@@ -761,13 +765,14 @@ window.startLanding = function () {
         if (ph) ors.push('phone_hash.eq.'+ph);
         if (ih) ors.push('ip_hash.eq.'+ih);
         if (!ors.length) return {blocked:false};
-        var url=U+'/rest/v1/order_guard?created_at=gte.'+encodeURIComponent(since)+'&or=('+ors.join(',')+')&select=id&limit=1';
+        // نجلب حتى "limit" صفوف؛ إن بلغ العدد الحدّ فقد استُنفد المسموح
+        var url=U+'/rest/v1/order_guard?created_at=gte.'+encodeURIComponent(since)+'&or=('+ors.join(',')+')&select=id&limit='+limit;
         return fetch(url,{headers:H}).then(function(r){return r.ok?r.json():[];}).then(function(rows){
-          if (rows && rows.length) return {blocked:true};
+          if (rows && rows.length >= limit) return {blocked:true};
           try{ fetch(U+'/rest/v1/order_guard',{method:'POST',headers:H,body:JSON.stringify({phone_hash:ph||null, ip_hash:ih||null})}); }catch(e){}
-          if (C.order_guard_phone) localRecord('p'+phone);
+          if (C.order_guard_phone) localRecord('p'+phone, hours);
           return {blocked:false};
-        }).catch(function(){ if(C.order_guard_phone) localRecord('p'+phone); return {blocked:false}; });
+        }).catch(function(){ if(C.order_guard_phone) localRecord('p'+phone, hours); return {blocked:false}; });
       });
     });
   }
