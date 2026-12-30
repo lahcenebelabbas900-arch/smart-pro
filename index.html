@@ -167,10 +167,18 @@ img{max-width:100%;display:block}
 <script>
 /* ======== ⚙️ الإعدادات (عدّل من هنا) ======== */
 /* ============================================================
-   ⚙️  الإعدادات — عدّل كل شيء من هنا فقط
+   ⚙️  الإعدادات
+   ============================================================
+   هذه إعدادات افتراضية (احتياطية). بعد ربط Supabase، تُقرأ الإعدادات
+   الحيّة من لوحة التحكم. ضع رابط ومفتاح Supabase بالأسفل.
    ============================================================ */
 
-window.CONFIG = {
+/* ─── بيانات Supabase (من Project Settings ← API) ───
+   آمنة للوضع هنا (المفتاح العام + حماية RLS). اتركهما فارغين لاستخدام الافتراضي فقط. */
+window.SUPABASE_URL      = "";
+window.SUPABASE_ANON_KEY = "";
+
+window.DEFAULT_CONFIG = {
 
   /* ─── 1) ربط Google Sheets ───
      الصق رابط تطبيق الويب (ينتهي بـ /exec). اتركه فارغاً للتجربة. */
@@ -273,7 +281,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
    يبني الصفحة من CONFIG و WILAYAS، يرسل الطلب إلى Google Sheets،
    ويطلق أحداث بيكسل فيسبوك ثم ينتقل إلى صفحة الشكر.
    ============================================================ */
-(function () {
+window.startLanding = function () {
   'use strict';
   var C = window.CONFIG, W = window.WILAYAS || {};
   var $ = function (id) { return document.getElementById(id); };
@@ -630,6 +638,37 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   })();
 
   onDelivery();
+};
+
+</script>
+<script>
+/* ======== التشغيل (قراءة الإعدادات من Supabase) ======== */
+/* ============================================================
+   محمّل الإعدادات: يقرأ الإعدادات الحيّة من Supabase (إن وُجدت)
+   ويدمجها فوق الافتراضية، ثم يشغّل الصفحة. يعمل دائماً حتى لو فشل الاتصال.
+   ============================================================ */
+(function () {
+  function start(cfg) { window.CONFIG = cfg; window.startLanding(); }
+  var DEF = window.DEFAULT_CONFIG || {};
+  var U = (window.SUPABASE_URL || '').replace(/\/+$/, '');
+  var K = window.SUPABASE_ANON_KEY || '';
+
+  if (!U || !K) { start(DEF); return; }   // لا يوجد Supabase → استخدم الافتراضي
+
+  var done = false;
+  var t = setTimeout(function(){ if(!done){ done=true; start(DEF); } }, 4000); // أمان: لا ننتظر للأبد
+
+  fetch(U + '/rest/v1/settings?id=eq.1&select=data', {
+    headers: { apikey: K, Authorization: 'Bearer ' + K }
+  })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (rows) {
+    if (done) return; done = true; clearTimeout(t);
+    var remote = (rows && rows[0] && rows[0].data && Object.keys(rows[0].data).length) ? rows[0].data : null;
+    // دمج سطحي: الإعدادات الحيّة الكاملة تحلّ محلّ الافتراضية
+    start(remote ? Object.assign({}, DEF, remote) : DEF);
+  })
+  .catch(function () { if(done) return; done=true; clearTimeout(t); start(DEF); });
 })();
 
 </script>
