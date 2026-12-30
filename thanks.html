@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تم استلام طلبك ✅</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- ============================================================
+     ⚙️ بيكسل فيسبوك — ضع نفس رقم Pixel ID الموجود في index.html
+     اتركه فارغاً لتعطيله.
+     ============================================================ -->
+<script>
+  var FB_PIXEL_ID = ""; // ← ضع رقم البيكسل هنا (نفس index.html)
+</script>
+
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;background:#f1f5f9;color:#0f172a;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.8}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;max-width:460px;width:100%;
+    padding:40px 26px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+  .ic{width:92px;height:92px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;
+    justify-content:center;font-size:52px;margin:0 auto 18px;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  h1{font-size:25px;font-weight:900;color:#16a34a;margin-bottom:8px}
+  p{color:#475569;font-size:16px;margin:4px 0}
+  .box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:22px 0}
+  .box .row{display:flex;justify-content:space-between;font-size:15px;padding:5px 0}
+  .box .row b{font-weight:800}
+  .box .tot{border-top:1px dashed #cbd5e1;margin-top:6px;padding-top:10px;font-size:18px;font-weight:900}
+  .box .tot b{color:#dc2626;direction:ltr}
+  .oid{display:inline-block;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+    font-weight:800;padding:7px 16px;border-radius:20px;font-size:14px;margin-top:6px}
+  .hint{color:#64748b;font-size:14px;margin-top:20px}
+  .btn{display:inline-block;margin-top:22px;background:#22c55e;color:#fff;text-decoration:none;
+    font-weight:900;font-size:16px;padding:14px 30px;border-radius:13px;box-shadow:0 8px 20px rgba(22,163,74,.28)}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="ic">✅</div>
+    <h1>تم استلام طلبك بنجاح!</h1>
+    <p>شكراً لك، سنتصل بك قريباً لتأكيد الطلب.</p>
+    <p>الدفع عند الاستلام 🚚</p>
+
+    <div class="box">
+      <div class="row tot"><span>المبلغ الإجمالي</span><b id="total">—</b></div>
+    </div>
+
+    <span class="oid" id="oid"></span>
+    <p class="hint">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
+
+    <a class="btn" href="index.html">⟵ العودة للصفحة</a>
+  </div>
+
+<script>
+  // قراءة بيانات الطلب من الرابط
+  var q = new URLSearchParams(location.search);
+  var total = parseFloat(q.get('total') || '0') || 0;
+  var cur   = q.get('cur') || 'دج';
+  var id    = q.get('id') || '';
+  document.getElementById('total').textContent = '\u2066' + Math.round(total) + ' ' + cur + '\u2069';
+  document.getElementById('oid').textContent = id ? ('رقم الطلب: ' + id) : '';
+
+  // بيكسل فيسبوك: Purchase + CompleteRegistration (يقرأها فيسبوك كتحويل)
+  if (FB_PIXEL_ID) {
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+    (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', FB_PIXEL_ID);
+    fbq('track', 'PageView');
+    fbq('track', 'Purchase', { value: total, currency: 'DZD' });
+    fbq('track', 'CompleteRegistration');
+  }
+</script>
+</body>
+</html>
