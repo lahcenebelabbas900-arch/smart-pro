@@ -471,10 +471,8 @@ window.startLanding = function () {
       var o = '<div class="sec-head">' + esc(v.name) + (v.required?' <span class="req">*</span>':'') + '</div>';
       o += '<div class="varopts" data-var="'+vi+'" data-vname="'+esc(v.name)+'" data-req="'+(v.required?1:0)+'" data-multi="'+(v.multiple?1:0)+'">';
       v.options.forEach(function (opt) {
-        var p = String(opt).split('|');
-        var oName = (p[0]||'').trim(); if (!oName) return;
-        var oPrice = p[1] ? parseFloat(String(p[1]).replace(/[^0-9.]/g,''))||0 : 0;
-        o += '<span class="varopt" data-opt="'+esc(oName)+'" data-price="'+oPrice+'">'+esc(oName)+(oPrice>0?' <b class="vp">'+esc(money(oPrice))+'</b>':'')+'</span>';
+        var oName = String(opt).split('|')[0].trim(); if (!oName) return;
+        o += '<span class="varopt" data-opt="'+esc(oName)+'">'+esc(oName)+'</span>';
       });
       o += '</div>';
       html.push(o);

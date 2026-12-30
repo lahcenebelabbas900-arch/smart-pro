@@ -437,9 +437,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       var n = r.querySelector('.v-name').value.trim(); if (!n) return;
       var opts = [];
       r.querySelectorAll('.vopt-row').forEach(function (orow) {
-        var on = orow.querySelector('.vo-name').value.trim(); if (!on) return;
-        var op = parseFloat(orow.querySelector('.vo-price').value) || 0;
-        opts.push(op > 0 ? (on + '|' + op) : on);
+        var on = orow.querySelector('.vo-name').value.trim(); if (on) opts.push(on);
       });
       data.variants.push({ name: n, options: opts,
         required: r.querySelector('.v-req').checked ? 1 : 0, multiple: r.querySelector('.v-multi').checked ? 1 : 0 });
@@ -593,25 +591,21 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     var d = document.createElement('div'); d.className = 'row var-row';
     d.innerHTML = '<button type="button" class="btn danger sm rm">✕</button>'
       + '<label>اسم المتغيّر (مثل: المقاس)</label><input type="text" class="v-name" value="' + esc(v.name) + '">'
-      + '<label>الخيارات (اسم + سعر إضافي اختياري)</label><div class="v-opts-list"></div>'
+      + '<label>الخيارات</label><div class="v-opts-list"></div>'
       + '<button type="button" class="btn sec sm v-add-opt">➕ خيار</button>'
       + '<div style="margin-top:10px"><label class="chk"><input type="checkbox" class="v-req" ' + (v.required?'checked':'') + '> إجباري</label>'
       + '<label class="chk"><input type="checkbox" class="v-multi" ' + (v.multiple?'checked':'') + '> اختيار متعدّد</label></div>';
     d.querySelector('.rm').addEventListener('click', function () { d.remove(); });
     var list = d.querySelector('.v-opts-list');
-    function addOpt(name, price) {
+    function addOpt(name) {
       var row = document.createElement('div'); row.className = 'vopt-row';
       row.innerHTML = '<input type="text" class="vo-name" placeholder="الخيار (مثل L)" value="' + esc(name || '') + '">'
-        + '<input type="number" class="vo-price" placeholder="سعر إضافي (اختياري)" value="' + (price || '') + '">'
         + '<button type="button" class="btn danger sm vo-rm">✕</button>';
       row.querySelector('.vo-rm').addEventListener('click', function () { row.remove(); });
       list.appendChild(row);
     }
-    (v.options || []).forEach(function (opt) {
-      var pr = String(opt).split('|');
-      addOpt((pr[0] || '').trim(), pr[1] ? (parseFloat(String(pr[1]).replace(/[^0-9.]/g, '')) || '') : '');
-    });
-    if (!(v.options || []).length) addOpt('', '');
+    (v.options || []).forEach(function (opt) { addOpt(String(opt).split('|')[0].trim()); });
+    if (!(v.options || []).length) addOpt('');
     d.querySelector('.v-add-opt').addEventListener('click', function () { addOpt('', ''); });
     $('#variantsList').appendChild(d);
   }
