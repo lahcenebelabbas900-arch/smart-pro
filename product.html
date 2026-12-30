@@ -137,10 +137,14 @@ img{max-width:100%;display:block}
 .offer .op{font-weight:900;color:var(--pri);font-size:19px}
 
 /* ─── الكمية ─── */
-.qtyrow{display:flex;align-items:center;gap:10px;margin-top:6px}
-.qtyrow button{width:42px;height:42px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:11px;
-  font-size:20px;font-weight:900;cursor:pointer;color:#334155}
-.qtyrow input{width:70px;text-align:center;font-weight:900}
+.qtyrow{display:inline-flex;align-items:stretch;margin-top:6px;border:1.5px solid #dde3ec;
+  border-radius:13px;overflow:hidden;background:#f8fafc}
+.qtyrow button{width:54px;height:50px;border:none;background:transparent;font-size:24px;font-weight:900;
+  cursor:pointer;color:var(--pri);line-height:1;transition:.15s}
+.qtyrow button:hover{background:#f0fdf4}
+.qtyrow button:active{background:#dcfce7;transform:scale(.96)}
+.qtyrow input{width:66px;height:50px;text-align:center;font-weight:900;font-size:19px;color:var(--ink);
+  border:none;border-inline:1.5px solid #dde3ec;background:#fff;border-radius:0;padding:0}
 
 /* ─── التوصيل ─── */
 .deliv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
@@ -479,10 +483,6 @@ window.startLanding = function () {
     });
   }
 
-  // الكمية (فقط عند عدم وجود عروض)
-  if (!offersOn && fShow('qty'))
-    html.push('<div class="sec-head">الكمية</div><div class="qtyrow"><button type="button" id="qtyMinus">−</button><input type="number" id="f_qty" value="1" min="1" readonly><button type="button" id="qtyPlus">+</button></div>');
-
   // (3) حقول الطلب — العنوان والنصّ التعريفي يظهران هنا (بداية بطاقة التوصيل)
   html.push('<div class="sec-head">'+esc(C.txt_form_title)+'</div>');
   if ((C.txt_form_sub||'').trim()) html.push('<p class="sub" style="margin:4px 0 2px">'+esc(C.txt_form_sub)+'</p>');
@@ -512,6 +512,10 @@ window.startLanding = function () {
     +'<div class="d on" data-t="office">🏢 للمكتب <small id="dp_office">—</small></div>'
     +'<div class="d" data-t="home">🏠 للمنزل <small id="dp_home">—</small></div></div>'
     +'<div id="officeWrap" style="display:none"><label>مكتب التوصيل</label><select id="f_office"><option value="">— اختر المكتب —</option></select></div>');
+
+  // الكمية (أسفل التوصيل، فقط عند عدم وجود عروض)
+  if (!offersOn && fShow('qty'))
+    html.push('<label>الكمية</label><div class="qtyrow"><button type="button" id="qtyMinus" aria-label="نقص">−</button><input type="number" id="f_qty" value="1" min="1" readonly><button type="button" id="qtyPlus" aria-label="زيادة">+</button></div>');
 
   // الملخّص
   html.push('<div class="summary" id="summary">'
