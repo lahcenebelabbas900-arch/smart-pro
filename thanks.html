@@ -74,6 +74,11 @@ window.STORE_DEFAULT = {
   delivery_default: { office: 400, home: 600 },
   delivery_prices: {},
 
+  /* زرّ واتساب العائم */
+  whatsapp_enabled: 0,        // 1 لتفعيله
+  whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
+  whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
+
   /* السلة المتروكة */
   abandoned_cart: 1,
   abandon_delay: 25,
@@ -203,6 +208,35 @@ window.PixelKit = (function () {
 
 </script>
 <script>
+/* ============================================================
+   زرّ واتساب العائم — يظهر في كل الصفحات إن فُعّل.
+   في صفحة المنتج تُملأ الرسالة باسم المنتج وسعره.
+   ============================================================ */
+window.applyWhatsApp = function (S, info) {
+  S = S || {};
+  if (!S.whatsapp_enabled || !S.whatsapp_number) return;
+  var num = String(S.whatsapp_number).replace(/[^\d]/g, '');
+  if (!num) return;
+  if (document.getElementById('waBtn')) return; // مرّة واحدة
+
+  var text = S.whatsapp_text || 'السلام عليكم';
+  if (info && info.name) {
+    text = 'السلام عليكم، أريد طلب هذا المنتج:\n' + info.name + (info.price ? ('\nالسعر: ' + info.price) : '');
+    if (info.url) text += '\n' + info.url;
+  }
+  var href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+
+  var a = document.createElement('a');
+  a.id = 'waBtn';
+  a.className = 'wa-float' + (document.getElementById('stickyBar') ? ' raised' : '');
+  a.href = href; a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', 'تواصل عبر واتساب');
+  a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.003 3C9.38 3 4 8.38 4 15c0 2.1.55 4.08 1.6 5.86L4 29l8.33-1.56A11.9 11.9 0 0016 27c6.62 0 12-5.38 12-12S22.62 3 16.003 3zm0 21.8c-1.78 0-3.52-.48-5.03-1.38l-.36-.21-4.95.93.94-4.83-.23-.37A9.77 9.77 0 016.2 15c0-5.4 4.4-9.8 9.8-9.8 2.62 0 5.08 1.02 6.93 2.87A9.73 9.73 0 0125.8 15c0 5.4-4.4 9.8-9.8 9.8zm5.6-7.35c-.3-.15-1.8-.9-2.08-1-.28-.1-.48-.15-.68.15s-.78.98-.95 1.18c-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.8-1.67-2.1-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.5l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.08 2.9 1.23 3.1.15.2 2.12 3.23 5.13 4.53.72.3 1.27.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.8-.73 2.05-1.44.25-.7.25-1.3.18-1.44-.07-.13-.27-.2-.57-.35z"/></svg>';
+  document.body.appendChild(a);
+};
+
+</script>
+<script>
 /* صفحة الشكر: تعرض تفاصيل الطلب وتُطلق Purchase + CompleteRegistration على كل البيكسلات */
 (function () {
   var q = new URLSearchParams(location.search);
@@ -213,6 +247,7 @@ window.PixelKit = (function () {
   var oEl = document.getElementById('oid'); if (oEl) oEl.textContent = id ? ('رقم الطلب: ' + id) : '';
 
   function fire(S) {
+    if (window.applyWhatsApp) window.applyWhatsApp(S);
     var list = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
     if (!window.PixelKit || !list.length) return;
     window.PixelKit.init(list);

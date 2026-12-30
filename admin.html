@@ -164,6 +164,11 @@ window.STORE_DEFAULT = {
   delivery_default: { office: 400, home: 600 },
   delivery_prices: {},
 
+  /* زرّ واتساب العائم */
+  whatsapp_enabled: 0,        // 1 لتفعيله
+  whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
+  whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
+
   /* السلة المتروكة */
   abandoned_cart: 1,
   abandon_delay: 25,
@@ -505,6 +510,10 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<label class="chk"><input type="checkbox" id="s_hidebal" ' + (c.hide_baladia_for_office?'checked':'') + '> إخفاء البلدية عند التوصيل للمكتب</label>'
       + '<p class="muted">السعر الافتراضي:</p><div class="grid2">' + fNum('للمكتب', 's_doff', dd.office) + fNum('للمنزل', 's_dhome', dd.home) + '</div>'
       + '<p class="muted">تخصيص ولايات (اختياري):</p><div id="ovList"></div><button type="button" class="btn sec sm" id="addOv">➕ إضافة ولاية</button>');
+    H += sec('زرّ واتساب', '<label class="chk"><input type="checkbox" id="s_wa" ' + (c.whatsapp_enabled?'checked':'') + '> تفعيل زرّ واتساب في كل الصفحات</label>'
+      + fText('رقم واتساب (مع رمز الدولة)', 's_wa_num', c.whatsapp_number)
+      + fText('رسالة افتراضية (لغير صفحات المنتجات)', 's_wa_text', c.whatsapp_text)
+      + '<p class="muted">في صفحة المنتج تُملأ الرسالة تلقائياً باسم المنتج وسعره. مثال للرقم: 213660112233</p>');
     H += sec('السلة المتروكة', '<label class="chk"><input type="checkbox" id="s_abandon" ' + (c.abandoned_cart?'checked':'') + '> تفعيل السلة المتروكة</label>' + fNum('ثواني الانتظار', 's_adelay', c.abandon_delay));
     H += sec('الحماية من الطلبات الوهمية', '<label class="chk"><input type="checkbox" id="s_og" ' + (c.order_guard_enabled?'checked':'') + '> تفعيل الحماية من الطلبات المكرّرة</label>'
       + '<label class="chk"><input type="checkbox" id="s_og_phone" ' + (c.order_guard_phone?'checked':'') + '> منع تكرار نفس رقم الهاتف</label>'
@@ -574,6 +583,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.delivery_prices = {};
     document.querySelectorAll('.ov-row').forEach(function (r) { var m = r.querySelector('.ov-w').value; if (!m) return; c.delivery_prices[m] = { office: parseFloat(r.querySelector('.ov-office').value)||0, home: parseFloat(r.querySelector('.ov-home').value)||0 }; });
     c.abandoned_cart = $('#s_abandon').checked?1:0; c.abandon_delay = num('s_adelay');
+    c.whatsapp_enabled = $('#s_wa').checked?1:0; c.whatsapp_number = val('s_wa_num'); c.whatsapp_text = val('s_wa_text');
     c.order_guard_enabled = $('#s_og').checked?1:0; c.order_guard_phone = $('#s_og_phone').checked?1:0;
     c.order_guard_ip = $('#s_og_ip').checked?1:0; c.order_guard_hours = num('s_og_hours');
     c.order_guard_limit = Math.max(1, num('s_og_limit'));

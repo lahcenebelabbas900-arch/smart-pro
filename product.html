@@ -43,6 +43,14 @@ img{max-width:100%;display:block}
 .site-footer{margin-top:30px;border-top:1px solid var(--line);background:#fff;padding:16px 14px;
   text-align:center;color:var(--mut);font-size:13px}
 
+/* ─── زرّ واتساب العائم ─── */
+.wa-float{position:fixed;bottom:20px;left:18px;z-index:950;width:58px;height:58px;border-radius:50%;
+  background:#25d366;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  box-shadow:0 6px 20px rgba(37,211,102,.45);transition:transform .15s}
+.wa-float:active{transform:scale(.93)}
+.wa-float svg{width:34px;height:34px;fill:#fff}
+.wa-float.raised{bottom:calc(92px + env(safe-area-inset-bottom))}
+
 /* ─── صفحات من نحن / اتصل بنا ─── */
 .info-wrap{max-width:640px;margin:0 auto;padding:16px 16px 0}
 .info-wrap h1{font-size:24px;font-weight:900;margin:14px 0 14px;display:flex;align-items:center;gap:10px}
@@ -73,9 +81,9 @@ img{max-width:100%;display:block}
 .pcard .pb{padding:12px;display:flex;flex-direction:column;flex:1}
 .pcard .pn{font-weight:800;font-size:15px;margin-bottom:7px;line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pcard .pp{display:flex;align-items:baseline;gap:8px;margin-top:auto}
-.pcard .pp .now{font-weight:900;color:var(--pri);font-size:16px}
-.pcard .pp .old{font-size:13px;color:#94a3b8;text-decoration:line-through}
+.pcard .pp{display:flex;align-items:baseline;gap:9px;margin-top:auto;flex-wrap:wrap}
+.pcard .pp .now{font-weight:900;color:var(--pri);font-size:21px}
+.pcard .pp .old{font-size:15px;color:#94a3b8;text-decoration:line-through}
 .pcard .cta{margin-top:10px;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
   padding:9px;font-weight:800;font-size:13.5px}
 .empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
@@ -256,6 +264,11 @@ window.STORE_DEFAULT = {
   delivery_default: { office: 400, home: 600 },
   delivery_prices: {},
 
+  /* زرّ واتساب العائم */
+  whatsapp_enabled: 0,        // 1 لتفعيله
+  whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
+  whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
+
   /* السلة المتروكة */
   abandoned_cart: 1,
   abandon_delay: 25,
@@ -382,6 +395,35 @@ window.PixelKit = (function () {
     }
   };
 })();
+
+</script>
+<script>
+/* ============================================================
+   زرّ واتساب العائم — يظهر في كل الصفحات إن فُعّل.
+   في صفحة المنتج تُملأ الرسالة باسم المنتج وسعره.
+   ============================================================ */
+window.applyWhatsApp = function (S, info) {
+  S = S || {};
+  if (!S.whatsapp_enabled || !S.whatsapp_number) return;
+  var num = String(S.whatsapp_number).replace(/[^\d]/g, '');
+  if (!num) return;
+  if (document.getElementById('waBtn')) return; // مرّة واحدة
+
+  var text = S.whatsapp_text || 'السلام عليكم';
+  if (info && info.name) {
+    text = 'السلام عليكم، أريد طلب هذا المنتج:\n' + info.name + (info.price ? ('\nالسعر: ' + info.price) : '');
+    if (info.url) text += '\n' + info.url;
+  }
+  var href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+
+  var a = document.createElement('a');
+  a.id = 'waBtn';
+  a.className = 'wa-float' + (document.getElementById('stickyBar') ? ' raised' : '');
+  a.href = href; a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', 'تواصل عبر واتساب');
+  a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.003 3C9.38 3 4 8.38 4 15c0 2.1.55 4.08 1.6 5.86L4 29l8.33-1.56A11.9 11.9 0 0016 27c6.62 0 12-5.38 12-12S22.62 3 16.003 3zm0 21.8c-1.78 0-3.52-.48-5.03-1.38l-.36-.21-4.95.93.94-4.83-.23-.37A9.77 9.77 0 016.2 15c0-5.4 4.4-9.8 9.8-9.8 2.62 0 5.08 1.02 6.93 2.87A9.73 9.73 0 0125.8 15c0 5.4-4.4 9.8-9.8 9.8zm5.6-7.35c-.3-.15-1.8-.9-2.08-1-.28-.1-.48-.15-.68.15s-.78.98-.95 1.18c-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.8-1.67-2.1-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.5l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.08 2.9 1.23 3.1.15.2 2.12 3.23 5.13 4.53.72.3 1.27.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.8-.73 2.05-1.44.25-.7.25-1.3.18-1.44-.07-.13-.27-.2-.57-.35z"/></svg>';
+  document.body.appendChild(a);
+};
 
 </script>
 <script>
@@ -792,6 +834,9 @@ window.startLanding = function () {
   })();
 
   onDelivery();
+
+  // زرّ واتساب مع اسم المنتج وسعره
+  if (window.applyWhatsApp) window.applyWhatsApp(C, { name: C.product_name, price: money(C.price), url: location.href });
 };
 
 </script>
