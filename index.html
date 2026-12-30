@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 
 <style>
 /* ============================================================
@@ -137,10 +138,14 @@ img{max-width:100%;display:block}
 .offer .op{font-weight:900;color:var(--pri);font-size:19px}
 
 /* ─── الكمية ─── */
-.qtyrow{display:flex;align-items:center;gap:10px;margin-top:6px}
-.qtyrow button{width:42px;height:42px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:11px;
-  font-size:20px;font-weight:900;cursor:pointer;color:#334155}
-.qtyrow input{width:70px;text-align:center;font-weight:900}
+.qtyrow{display:inline-flex;align-items:stretch;margin-top:6px;border:1.5px solid #dde3ec;
+  border-radius:13px;overflow:hidden;background:#f8fafc}
+.qtyrow button{width:54px;height:50px;border:none;background:transparent;font-size:24px;font-weight:900;
+  cursor:pointer;color:var(--pri);line-height:1;transition:.15s}
+.qtyrow button:hover{background:#f0fdf4}
+.qtyrow button:active{background:#dcfce7;transform:scale(.96)}
+.qtyrow input{width:66px;height:50px;text-align:center;font-weight:900;font-size:19px;color:var(--ink);
+  border:none;border-inline:1.5px solid #dde3ec;background:#fff;border-radius:0;padding:0}
 
 /* ─── التوصيل ─── */
 .deliv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
@@ -212,9 +217,7 @@ img{max-width:100%;display:block}
    بعد الربط، كل شيء يُدار من لوحة التحكم admin.html
    ============================================================ */
 
-/* ─── Supabase (Project Settings ← API) ─── */
-window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
-window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
+/* مفاتيح Supabase موجودة في ملف config.js المنفصل */
 
 /* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
 window.STORE_DEFAULT = {
@@ -251,7 +254,8 @@ window.STORE_DEFAULT = {
 
   /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
   order_guard_enabled: 1,     // تفعيل الحماية
-  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_limit: 1,       // عدد الطلبات المسموح بها لنفس الزبون خلال المدّة
+  order_guard_hours: 24,      // المدّة (بالساعات)
   order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
   order_guard_ip: 1,          // منع تكرار نفس عنوان IP
 

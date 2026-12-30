@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0}
@@ -42,9 +43,7 @@ p{color:#475569;font-size:16px;margin:4px 0}
    بعد الربط، كل شيء يُدار من لوحة التحكم admin.html
    ============================================================ */
 
-/* ─── Supabase (Project Settings ← API) ─── */
-window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
-window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
+/* مفاتيح Supabase موجودة في ملف config.js المنفصل */
 
 /* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
 window.STORE_DEFAULT = {
@@ -81,7 +80,8 @@ window.STORE_DEFAULT = {
 
   /* الحماية من الطلبات الوهمية/المكرّرة (عبر Supabase، يُخزَّن تجزئة فقط) */
   order_guard_enabled: 1,     // تفعيل الحماية
-  order_guard_hours: 24,      // المدّة التي يُمنع فيها تكرار الطلب
+  order_guard_limit: 1,       // عدد الطلبات المسموح بها لنفس الزبون خلال المدّة
+  order_guard_hours: 24,      // المدّة (بالساعات)
   order_guard_phone: 1,       // منع تكرار نفس رقم الهاتف
   order_guard_ip: 1,          // منع تكرار نفس عنوان IP
 

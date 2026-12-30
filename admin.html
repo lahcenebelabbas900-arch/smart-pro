@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--pri:#16a34a;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0}
@@ -132,9 +133,7 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
    بعد الربط، كل شيء يُدار من لوحة التحكم admin.html
    ============================================================ */
 
-/* ─── Supabase (Project Settings ← API) ─── */
-window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
-window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
+/* مفاتيح Supabase موجودة في ملف config.js المنفصل */
 
 /* ─── إعدادات المتجر (مشتركة بين كل المنتجات) ─── */
 window.STORE_DEFAULT = {
@@ -253,7 +252,24 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function toast(m, err){ var t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); setTimeout(function(){t.className='toast';},2800); }
 
-  if (!URL || !KEY) { document.body.innerHTML = '<div class="login"><h1>⚠️ غير مهيّأ</h1><p>ضع SUPABASE_URL و SUPABASE_ANON_KEY في الملف أولاً.</p></div>'; return; }
+  if (!URL || !KEY) {
+    document.body.innerHTML = '<div class="login">'
+      + '<h1>⚙️ إعداد الاتصال</h1>'
+      + '<p>أدخل مفاتيح Supabase (من Project Settings ← API)</p>'
+      + '<label>Project URL</label><input id="sb_url" placeholder="https://xxxx.supabase.co">'
+      + '<label>Publishable key</label><input id="sb_key" placeholder="sb_publishable_...">'
+      + '<div class="err-msg" id="sb_err"></div>'
+      + '<button class="btn" id="sb_save" style="width:100%;margin-top:12px">حفظ ومتابعة</button>'
+      + '<p class="muted" style="margin-top:14px">⚠️ هذا الحفظ على جهازك فقط (لتتمكّن من استخدام اللوحة الآن). لكي يعمل الموقع لكل الزوار، ضع نفس القيمتين في ملف <b>config.js</b> ثم ارفعه.</p>'
+      + '</div>';
+    document.getElementById('sb_save').addEventListener('click', function () {
+      var u = document.getElementById('sb_url').value.trim(), k = document.getElementById('sb_key').value.trim();
+      if (!u || !k) { document.getElementById('sb_err').textContent = 'أدخل القيمتين'; return; }
+      try { localStorage.setItem('SB_URL', u); localStorage.setItem('SB_KEY', k); } catch (e) {}
+      location.reload();
+    });
+    return;
+  }
   sb = supabase.createClient(URL, KEY);
 
   /* ─── الدخول ─── */

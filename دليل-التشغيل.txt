@@ -1,0 +1,32 @@
+========================================
+  دليل تشغيل المتجر (نسخة القالب)
+========================================
+الآن مفاتيح Supabase في مكان واحد فقط: ملف config.js
+
+[1] Supabase (مرة واحدة)
+    - أنشئ مشروعاً مجانياً على supabase.com
+    - SQL Editor ← New query ← الصق supabase-setup.sql ← Run
+    - Authentication ← Users ← Add user (بريد + كلمة مرور، فعّل Auto Confirm)
+    - Project Settings ← API ← انسخ: Project URL + Publishable key
+
+[2] ضع المفتاحين — في ملف واحد فقط
+    افتح ملف config.js وضع القيمتين:
+      window.SUPABASE_URL      = "https://xxxx.supabase.co";
+      window.SUPABASE_ANON_KEY = "sb_publishable_...";
+    (طريقة بديلة سريعة: افتح admin.html، ستظهر شاشة إعداد بحقلين،
+     أدخل القيمتين لتستعمل اللوحة فوراً على جهازك — لكن للنشر للزوار
+     يجب وضعهما في config.js أيضاً.)
+
+[3] Google Sheets للطلبات
+    - Google Sheet ← Extensions ← Apps Script ← الصق google-apps-script.gs
+    - Deploy ← Web app (Execute as: Me / Access: Anyone) ← انسخ رابط /exec
+    - ضعه في لوحة التحكم ← إعدادات المتجر ← رابط Google Sheet
+
+[4] الرفع
+    - ارفع كل الملفات (ومنها config.js) إلى جذر GitHub ← انشر على Vercel
+
+[5] لوحة التحكم (/admin.html)
+    - سجّل الدخول ← أضف المنتجات والإعدادات
+
+أمان: مفتاح Publishable علني وآمن. لا تشارك مفتاح secret. كل شخص ينشئ مشروعه الخاص.
+========================================
