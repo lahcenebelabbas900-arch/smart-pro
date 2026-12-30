@@ -223,7 +223,7 @@ window.PixelKit = (function () {
   var U = (window.SUPABASE_URL || '').replace(/\/+$/, ''), K = window.SUPABASE_ANON_KEY || '';
   var DEF = window.STORE_DEFAULT || {};
   if (!U || !K) { fire(DEF); return; }
-  fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+  fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: { apikey: K, Authorization: 'Bearer ' + K }, cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rows) { fire((rows && rows[0] && rows[0].data && Object.keys(rows[0].data).length) ? rows[0].data : DEF); })
     .catch(function () { fire(DEF); });

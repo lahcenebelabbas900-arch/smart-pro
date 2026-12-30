@@ -2,8 +2,8 @@
    🔑 مفاتيح Supabase — المكان الوحيد الذي تضعهما فيه لكل الصفحات
    من: Supabase ← Project Settings ← API
    ============================================================ */
-window.SUPABASE_URL      = "";   // ضع رابط مشروعك
-window.SUPABASE_ANON_KEY = "";   // ضع مفتاح Publishable
+window.SUPABASE_URL      = "https://cgqczxenixvemyrgahnt.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_L6kNkdpp-vRvb5FjtSY6YA_ZkA79i6Q";
 
 /* احتياطي: إن تُركا فارغين أعلاه، تُقرأ من إعداد لوحة التحكم (هذا الجهاز فقط) */
 try { if (!window.SUPABASE_URL)      window.SUPABASE_URL      = localStorage.getItem('SB_URL') || ""; } catch (e) {}

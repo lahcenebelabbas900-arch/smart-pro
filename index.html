@@ -392,8 +392,8 @@ window.renderHome = function (store, products) {
   // نجلب الصورة الأولى فقط لكل منتج (أخفّ على الصفحة الرئيسية)
   var sel = 'id,sort,active,name:data->>product_name,price:data->>price,old:data->>old_price,img:data->images->>0';
   Promise.all([
-    fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch(U + '/rest/v1/products?active=eq.true&select=' + encodeURIComponent(sel) + '&order=sort', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch(U + '/rest/v1/products?active=eq.true&select=' + encodeURIComponent(sel) + '&order=sort', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     if (done) return; done = true; clearTimeout(t);
     var store = (res[0] && res[0][0] && res[0][0].data && Object.keys(res[0][0].data).length) ? res[0][0].data : {};

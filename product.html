@@ -822,8 +822,8 @@ window.startLanding = function () {
   var H = { apikey: K, Authorization: 'Bearer ' + K };
 
   Promise.all([
-    fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    pid ? fetch(U + '/rest/v1/products?id=eq.' + encodeURIComponent(pid) + '&select=id,active,data', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null)
+    fetch(U + '/rest/v1/settings?id=eq.1&select=data', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    pid ? fetch(U + '/rest/v1/products?id=eq.' + encodeURIComponent(pid) + '&select=id,active,data', { headers: H, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null)
   ]).then(function (res) {
     if (done) return; done = true; clearTimeout(t);
     var store = (res[0] && res[0][0] && res[0][0].data && Object.keys(res[0][0].data).length) ? res[0][0].data : {};
