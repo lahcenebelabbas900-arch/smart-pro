@@ -112,6 +112,15 @@ img{max-width:100%;display:block}
 .scard-btn{margin-top:auto;background:var(--btn);color:#fff;text-align:center;border-radius:9px;
   padding:8px;font-weight:800;font-size:12.5px}
 @media(min-width:720px){.scard{width:200px}}
+/* بطاقة الفئة (صورة + اسم فقط) */
+.catcard{width:150px}
+.catcard .scard-img{aspect-ratio:1/1;border-radius:16px 16px 0 0}
+.catcard .cat-initial{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:46px;font-weight:900;color:var(--pri);background:#eef2f7}
+.catcard .scard-info{padding:10px 8px;align-items:center}
+.catcard .catname{font-size:15px;font-weight:800;text-align:center;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%}
+@media(min-width:720px){.catcard{width:170px}}
 .grid-title{text-align:center;font-size:19px;font-weight:900;margin:26px 0 2px;padding:0 14px}
 .cat-head .cat-title{text-decoration:none;background:var(--pri);color:#fff;padding:9px 26px;border-radius:50px;
   font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 4px 12px rgba(22,163,74,.25)}
