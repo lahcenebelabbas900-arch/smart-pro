@@ -159,6 +159,11 @@ window.STORE_DEFAULT = {
   logo: "",          // شعار المتجر (يُرفع من اللوحة — يظهر في الأعلى بالمنتصف)
   currency: "دج",
 
+  /* الجملة الترويجية (hero) فوق سلايدر الفئات — قابلة للتعديل من اللوحة */
+  hero_title: "منتجاتنا أصلية و ذات جودة عالية",
+  hero_sub: "تصفّح قائمة المنتجات الأكثر رواجاً",
+  hero_btn: "افضل الفئات",
+
   /* الربط */
   SHEET_URL: "",
   SHEET_SECRET: "",
@@ -610,7 +615,11 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<p class="muted">يُصغَّر الشعار تلقائياً. يُفضّل PNG بخلفية شفافة.</p>'
       + fText('العملة', 's_cur', c.currency)
       + fText('رابط Google Sheet (‎/exec‎)', 's_sheet', c.SHEET_URL), true);
-    H += sec('الفئات (تظهر أعلى الصفحة الرئيسية)', '<p class="muted">أضف فئات وأسندها للمنتجات. اضغط فئة في المتجر لعرض منتجاتها.</p>'
+    H += sec('الجملة الترويجية (فوق سلايدر الفئات)', fText('العنوان', 's_hero_t', c.hero_title)
+      + fText('النص الفرعي', 's_hero_s', c.hero_sub)
+      + fText('نص الزر (يفتح صفحة الفئات)', 's_hero_b', c.hero_btn)
+      + '<p class="muted">اتركها فارغة لإخفاء الجملة.</p>');
+    H += sec('الفئات (تظهر أعلى الصفحة الرئيسية)', '<p class="muted">أضف فئات وأسندها للمنتجات. اضغط فئة في المتجر لعرض منتجاتها. أضف صورة لكل فئة لتظهر في بطاقتها.</p>'
       + '<div id="catsList"></div><button type="button" class="btn sec sm" id="addCat">➕ إضافة فئة</button>');
     H += sec('البيكسلات (فيسبوك / تيك توك)', '<p class="muted">أضف بيكسلاً واحداً أو أكثر. تُطلق الأحداث على جميعها معاً (بما فيها الشراء في صفحة الشكر).</p>'
       + '<div id="pixList"></div><button type="button" class="btn sec sm" id="addPix">➕ إضافة بيكسل</button>');
@@ -751,6 +760,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function saveStore() {
     var c = JSON.parse(JSON.stringify(store));
     c.store_name = val('s_store'); c.logo = store.logo || ''; c.currency = val('s_cur'); c.SHEET_URL = val('s_sheet');
+    c.hero_title = val('s_hero_t'); c.hero_sub = val('s_hero_s'); c.hero_btn = val('s_hero_b');
     c.pixels = [];
     document.querySelectorAll('.pix-row').forEach(function (r) {
       var id = r.querySelector('.px-id').value.trim(); if (!id) return;
