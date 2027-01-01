@@ -30,7 +30,7 @@ body{
 /* في وضع flex للـ body: نثبّت العرض الكامل للحاويات المتوسّطة حتى لا يتقلّص عرضها */
 .site-header,.hero,#homeSliders,.grid,.grid-title,.info-wrap,.cats-grid,.cat-page-head{width:100%}
 img{max-width:100%;display:block}
-.container{max-width:640px;margin:0 auto;padding:0 14px 96px;width:100%}
+.container{max-width:640px;margin:0 auto;padding:0 14px 150px;width:100%}
 
 /* ─── الشريط العلوي (الشعار في المنتصف + الروابط) ─── */
 .site-header{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;text-align:center}
@@ -134,7 +134,8 @@ img{max-width:100%;display:block}
   padding:8px;font-weight:800;font-size:12.5px}
 @media(min-width:720px){.scard{width:200px}}
 /* بطاقة الفئة (صورة + اسم فقط) */
-.catcard{width:150px}
+.catcard{width:150px;color:var(--ink);text-decoration:none}
+.catcard .catname{color:var(--ink)}
 .catcard .scard-img{aspect-ratio:1/1;border-radius:16px 16px 0 0}
 .catcard .cat-initial{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
   font-size:46px;font-weight:900;color:var(--pri);background:#eef2f7}
