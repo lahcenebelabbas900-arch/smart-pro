@@ -163,14 +163,14 @@ img{max-width:100%;display:block}
 .pcard:active{transform:scale(.98)}
 .pcard .ph{aspect-ratio:1/1;background:#f1f5f9;overflow:hidden}
 .pcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.pcard .pb{padding:12px;display:flex;flex-direction:column;flex:1}
-.pcard .pn{font-weight:800;font-size:15px;margin-bottom:3px;line-height:1.4;
+.pcard .pb{padding:12px;display:flex;flex-direction:column;flex:1;text-align:center;align-items:center}
+.pcard .pn{font-weight:800;font-size:15px;margin-bottom:4px;line-height:1.4;width:100%;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pcard .pp{display:flex;align-items:baseline;gap:9px;margin-top:2px;flex-wrap:wrap}
-.pcard .pp .now{font-weight:900;color:var(--pri);font-size:25px}
-.pcard .pp .old{font-size:17px;color:#94a3b8;text-decoration:line-through}
-.pcard .cta{margin-top:auto;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
-  padding:9px;font-weight:800;font-size:13.5px}
+.pcard .pp{display:flex;flex-direction:column;align-items:center;gap:1px;margin:4px 0 2px}
+.pcard .pp .now{font-weight:900;color:var(--pri);font-size:25px;line-height:1.1}
+.pcard .pp .old{font-size:15px;color:#94a3b8;text-decoration:line-through}
+.pcard .cta{margin-top:auto;width:100%;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
+  padding:11px;font-weight:800;font-size:14px}
 .empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
 
 /* ─── الصور ─── */
@@ -614,8 +614,8 @@ window.renderCategory = function (store, products, catId) {
   if (!items.length) { grid.innerHTML = '<div class="empty-store">لا توجد منتجات في هذه الفئة بعد.</div>'; return; }
   grid.innerHTML = items.map(function (p) {
     var img = (p.images && p.images[0]) || '';
-    var price = '<span class="now">' + esc(money(p.price)) + '</span>';
-    if (p.old_price > p.price && p.price > 0) price += '<span class="old">' + esc(money(p.old_price)) + '</span>';
+    var price = (p.old_price > p.price && p.price > 0) ? '<span class="old">' + esc(money(p.old_price)) + '</span>' : '';
+    price += '<span class="now">' + esc(money(p.price)) + '</span>';
     return '<a class="pcard" href="product.html?p=' + encodeURIComponent(p.id) + '">'
       + '<div class="ph">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.product_name) + '" loading="lazy">' : '') + '</div>'
       + '<div class="pb"><div class="pn">' + esc(p.product_name) + '</div>'
