@@ -27,6 +27,8 @@ body{
   line-height:1.7;-webkit-font-smoothing:antialiased;
   min-height:100vh;display:flex;flex-direction:column;
 }
+/* في وضع flex للـ body: نثبّت العرض الكامل للحاويات المتوسّطة حتى لا يتقلّص عرضها */
+.site-header,.hero,#homeSliders,.grid,.grid-title,.info-wrap,.cats-grid,.cat-page-head{width:100%}
 img{max-width:100%;display:block}
 .container{max-width:640px;margin:0 auto;padding:0 14px 96px;width:100%}
 
@@ -561,7 +563,7 @@ window.renderFooter = function (S) {
   order.forEach(function (k) {
     if (pages[k] && pages[k].title) links += '<a href="page.html?p=' + k + '">' + esc(pages[k].title) + '</a>';
   });
-  links += '<a href="index.html">الفئات</a>';
+  links += '<a href="categories.html">الفئات</a>';
 
   // أيقونات التواصل
   var soc = S.social || {};
