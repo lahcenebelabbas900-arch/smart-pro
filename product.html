@@ -389,6 +389,7 @@ window.STORE_DEFAULT = {
   whatsapp_enabled: 0,        // 1 لتفعيله
   whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
   whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
+  wa_thanks_show: 1,          // إظهار زرّ واتساب في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* السلة المتروكة */
   abandoned_cart: 1,
@@ -873,7 +874,8 @@ window.startLanding = function () {
 
   // الهاتف + حدث Lead + السلة المتروكة
   var phEl = $('f_phone'), leadFired=false;
-  function phoneOK(v){ v=(v||'').replace(/\s/g,''); var p=(C.phone_prefixes||['5','6','7']).join(''); return new RegExp('^(0['+p+']\\d{8}|213['+p+']\\d{8})$').test(v); }
+  // يقبل: 10 أرقام تبدأ بـ 0، أو 12 رقماً تبدأ بـ 213
+  function phoneOK(v){ v=(v||'').replace(/\D/g,''); return /^0\d{9}$/.test(v) || /^213\d{9}$/.test(v); }
   if (phEl) phEl.addEventListener('input', function(){
     this.value=this.value.replace(/[^\d]/g,'');
     if(phoneOK(this.value)){ if(!leadFired){ leadFired=true; fb('Lead'); } maybeAbandon(); }

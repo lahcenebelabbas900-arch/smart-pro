@@ -33,6 +33,10 @@ p{color:#475569;font-size:16px;margin:4px 0}
 .inv-row.total{border-top:2px solid #e2e8f0;margin-top:4px;padding-top:12px;font-size:18px}
 .inv-row.total span{color:#0f172a;font-weight:900}
 .inv-row.total b{color:#dc2626;direction:ltr;font-weight:900}
+.wa-float{position:fixed;bottom:20px;left:18px;z-index:950;direction:ltr;display:flex;align-items:center;gap:9px;text-decoration:none}
+.wa-icon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(37,211,102,.45)}
+.wa-float svg{width:34px;height:34px;fill:#fff}
+.wa-label{background:#fff;color:#111827;font-weight:800;font-size:14px;padding:9px 16px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.16);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -104,6 +108,7 @@ window.STORE_DEFAULT = {
   whatsapp_enabled: 0,        // 1 لتفعيله
   whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
   whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
+  wa_thanks_show: 1,          // إظهار زرّ واتساب في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* السلة المتروكة */
   abandoned_cart: 1,
@@ -364,7 +369,7 @@ window.applyWhatsApp = function (S, info) {
 
   function fire(S) {
     applyThanks(S);
-    if (window.applyWhatsApp) window.applyWhatsApp(S);
+    if (window.applyWhatsApp && S.wa_thanks_show !== 0 && S.wa_thanks_show !== false) window.applyWhatsApp(S);
     var list = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
     if (!window.PixelKit || !list.length) return;
     window.PixelKit.init(list);
