@@ -631,6 +631,41 @@ window.applyHeader = function (S) {
   }
 };
 
+/* عرض تدريجي للشبكة: تظهر المنتجات دفعات أثناء النزول (تخفيف الموقع) */
+window.lazyGrid = function (grid, items, cardFn, batch) {
+  if (!grid) return;
+  batch = batch || 12;
+  if (grid.__io) { grid.__io.disconnect(); grid.__io = null; }
+  if (grid.__sentinel && grid.__sentinel.parentNode) grid.__sentinel.parentNode.removeChild(grid.__sentinel);
+  grid.__sentinel = null;
+  grid.innerHTML = '';
+  var shown = 0;
+  function next() {
+    var slice = items.slice(shown, shown + batch);
+    if (slice.length) grid.insertAdjacentHTML('beforeend', slice.map(cardFn).join(''));
+    shown += slice.length;
+    if (shown >= items.length) {
+      if (grid.__io) { grid.__io.disconnect(); grid.__io = null; }
+      if (grid.__sentinel && grid.__sentinel.parentNode) { grid.__sentinel.parentNode.removeChild(grid.__sentinel); grid.__sentinel = null; }
+    }
+  }
+  next(); // الدفعة الأولى
+  if (shown < items.length) {
+    if ('IntersectionObserver' in window) {
+      var s = document.createElement('div');
+      s.className = 'lazy-sentinel'; s.style.cssText = 'width:100%;height:1px';
+      grid.parentNode.insertBefore(s, grid.nextSibling);
+      grid.__sentinel = s;
+      grid.__io = new IntersectionObserver(function (es) {
+        for (var i = 0; i < es.length; i++) { if (es[i].isIntersecting) { next(); break; } }
+      }, { rootMargin: '500px 0px' });
+      grid.__io.observe(s);
+    } else {
+      while (shown < items.length) next(); // متصفح قديم: اعرض الكل
+    }
+  }
+};
+
 /* نجوم التقييم (0–5) — تعبئة جزئية مدعومة */
 window.starsHTML = function (r) {
   r = (r == null || isNaN(r)) ? 5 : Math.max(0, Math.min(5, parseFloat(r)));
