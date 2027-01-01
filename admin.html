@@ -198,13 +198,33 @@ window.STORE_DEFAULT = {
   contact_phone: "",
   contact_whatsapp: "",
   contact_email: "",
-  contact_address: ""
+  contact_address: "",
+
+  /* الفئات (تظهر في الأعلى بالصفحة الرئيسية وتتحرك) */
+  categories: [
+    { id: "cat1", name: "عروض", image: "" },
+    { id: "cat2", name: "الأكثر مبيعاً", image: "" }
+  ],
+
+  /* التذييل (Footer) */
+  footer_tagline: "تسوّق بكل سهولة وأمان — الدفع عند الاستلام.",
+  social: { whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "" },
+
+  /* صفحات إضافية (محتواها يُحرَّر من اللوحة، روابطها في التذييل) */
+  pages: {
+    payment:  { title: "طرق الدفع",                 content: "نوفّر الدفع عند الاستلام في جميع ولايات الوطن." },
+    shipping: { title: "الشحن والتسليم",            content: "نشحن إلى كل الولايات خلال ٢ إلى ٥ أيام عمل." },
+    terms:    { title: "شروط الاستخدام",            content: "باستخدامك الموقع فأنت توافق على شروط الاستخدام." },
+    returns:  { title: "سياسة الإستبدال والإسترجاع", content: "يمكنك الاستبدال أو الإرجاع خلال ٧ أيام وفق الشروط." },
+    privacy:  { title: "سياسة الخصوصية",            content: "نحترم خصوصيتك ولا نشارك بياناتك مع أي طرف." },
+    faq:      { title: "الأسئلة المتكررة",          content: "أسئلة شائعة حول الطلب والتوصيل والدفع." }
+  }
 };
 
 /* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
 window.PRODUCTS_DEFAULT = [
   {
-    id: "demo-1", sort: 1, active: true,
+    id: "demo-1", sort: 1, active: true, category: "cat1",
     product_name: "أناقة لا تزول",
     price: 2500, old_price: 3500,
     images: ["1.webp", "2.webp", "3.webp"],
@@ -219,7 +239,7 @@ window.PRODUCTS_DEFAULT = [
     variants: [{ name: "المقاس", options: ["S", "M", "L", "XL", "XXL|200"], required: 1, multiple: 0 }]
   },
   {
-    id: "demo-2", sort: 2, active: true,
+    id: "demo-2", sort: 2, active: true, category: "cat2",
     product_name: "طقم شتوي راقٍ",
     price: 3200, old_price: 4200,
     images: ["3.webp", "2.webp"],
@@ -252,7 +272,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   var SD = window.STORE_DEFAULT || {};
   var W = window.WILAYAS || {};
   var URL = window.SUPABASE_URL || '', KEY = window.SUPABASE_ANON_KEY || '';
-  var sb = null, products = [], store = {}, editorImages = [];
+  var sb = null, products = [], store = {}, editorImages = [], editorCats = [];
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function toast(m, err){ var t=$('#toast'); t.textContent=m; t.className='toast show'+(err?' err':''); setTimeout(function(){t.className='toast';},2800); }
@@ -300,7 +320,11 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     $('#panelView').classList.remove('hidden');
     $('#tabProducts').addEventListener('click', function(){ setTab('products'); });
     $('#tabStore').addEventListener('click', function(){ setTab('store'); });
-    setTab('products');
+    // نحمّل الإعدادات مرة لتتوفّر الفئات في محرّر المنتج
+    sb.from('settings').select('data').eq('id', 1).maybeSingle().then(function (res) {
+      store = Object.assign({}, JSON.parse(JSON.stringify(SD)), (res.data && res.data.data) || {});
+      setTab('products');
+    });
   }
   function setTab(t) {
     $('#tabProducts').classList.toggle('on', t === 'products');
@@ -385,6 +409,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<input type="file" id="p_img_file" accept="image/*" multiple>'
       + '<p class="muted">اختر صورة أو أكثر من جهازك (تُضغط تلقائياً). الصورة الأولى هي الرئيسية.</p>'
       + '<div style="display:flex;gap:6px"><input type="text" id="p_img_url" placeholder="أو الصق رابط صورة"><button type="button" class="btn sec sm" id="p_img_addurl">إضافة</button></div>'
+      + '<label>الفئة</label><select id="p_cat"><option value="">— بدون فئة —</option>'
+      + (store.categories || []).map(function (c) { return '<option value="' + esc(c.id) + '"' + ((d.category || '') === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('')
+      + '</select>'
       + fArea('وصف المنتج', 'p_desc', d.long_desc)
       + '<div class="grid2">' + fNum('الترتيب', 'p_sort', sort)
       + '<div><label>الحالة</label><label class="chk"><input type="checkbox" id="p_active" ' + (active ? 'checked' : '') + '> منتج مُفعّل (يظهر في المتجر)</label></div></div>'
@@ -446,6 +473,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     var data = {
       product_name: val('p_name'), price: num('p_price'), old_price: num('p_old'),
       images: editorImages.slice(),
+      category: val('p_cat'),
       long_desc: $('#p_desc').value,
       offers_enabled: $('#p_offers_en').checked ? 1 : 0, offers: [],
       variants_enabled: $('#p_vars_en').checked ? 1 : 0, variants: []
@@ -498,6 +526,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<p class="muted">يُصغَّر الشعار تلقائياً. يُفضّل PNG بخلفية شفافة.</p>'
       + fText('العملة', 's_cur', c.currency)
       + fText('رابط Google Sheet (‎/exec‎)', 's_sheet', c.SHEET_URL), true);
+    H += sec('الفئات (تظهر أعلى الصفحة الرئيسية)', '<p class="muted">أضف فئات وأسندها للمنتجات. اضغط فئة في المتجر لعرض منتجاتها.</p>'
+      + '<div id="catsList"></div><button type="button" class="btn sec sm" id="addCat">➕ إضافة فئة</button>');
     H += sec('البيكسلات (فيسبوك / تيك توك)', '<p class="muted">أضف بيكسلاً واحداً أو أكثر. تُطلق الأحداث على جميعها معاً (بما فيها الشراء في صفحة الشكر).</p>'
       + '<div id="pixList"></div><button type="button" class="btn sec sm" id="addPix">➕ إضافة بيكسل</button>');
     H += sec('النصوص', fText('عنوان الاستمارة', 's_ft', c.txt_form_title) + fText('النص التعريفي', 's_fs', c.txt_form_sub) + fText('عنوان التوصيل', 's_dl', c.txt_delivery_lbl) + '<div class="grid2">' + fText('عنوان الملخّص', 's_sm', c.txt_summary) + fText('نص زر الطلب', 's_sub', c.txt_submit) + '</div>');
@@ -524,7 +554,41 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     H += sec('صفحة «اتصل بنا»', fText('نص تمهيدي', 's_ctext', c.contact_text)
       + '<div class="grid2">' + fText('الهاتف', 's_cphone', c.contact_phone) + fText('واتساب (مع رمز الدولة)', 's_cwa', c.contact_whatsapp) + '</div>'
       + '<div class="grid2">' + fText('البريد الإلكتروني', 's_cmail', c.contact_email) + fText('العنوان', 's_caddr', c.contact_address) + '</div>');
+    // صفحات التذييل
+    var pk = [['payment','طرق الدفع'],['shipping','الشحن والتسليم'],['terms','شروط الاستخدام'],['returns','سياسة الإستبدال والإسترجاع'],['privacy','سياسة الخصوصية'],['faq','الأسئلة المتكررة']];
+    var ph = '';
+    pk.forEach(function (k) { var pg = (c.pages || {})[k[0]] || {}; ph += '<div class="row">' + fText('عنوان: ' + k[1], 'pg_' + k[0] + '_t', pg.title || k[1]) + fArea('المحتوى', 'pg_' + k[0] + '_c', pg.content || '') + '</div>'; });
+    H += sec('صفحات التذييل (طرق الدفع، الشحن...)', ph);
+    // التذييل والتواصل
+    var soc = c.social || {};
+    H += sec('التذييل وروابط التواصل', fText('نبذة أسفل الشعار', 's_tag', c.footer_tagline)
+      + '<div class="grid2">' + fText('رابط فيسبوك', 's_fb_u', soc.facebook) + fText('رابط إنستغرام', 's_ig', soc.instagram) + '</div>'
+      + '<div class="grid2">' + fText('رابط تيك توك', 's_tt', soc.tiktok) + fText('رابط يوتيوب', 's_yt', soc.youtube) + '</div>'
+      + '<p class="muted">أيقونة واتساب تُؤخذ من رقم واتساب أعلاه تلقائياً.</p>');
+    // تغيير كلمة المرور
+    H += sec('تغيير كلمة المرور', '<label>كلمة المرور الجديدة</label><input type="password" id="np1" autocomplete="new-password">'
+      + '<label>تأكيد كلمة المرور</label><input type="password" id="np2" autocomplete="new-password">'
+      + '<div class="err-msg" id="pwErr"></div><button type="button" class="btn sm" id="pwBtn">تغيير كلمة المرور</button>');
     $('#adminBody').innerHTML = H;
+    // الفئات
+    editorCats = JSON.parse(JSON.stringify(c.categories || []));
+    renderCats();
+    $('#addCat').addEventListener('click', function () {
+      document.querySelectorAll('.cat-row').forEach(function (row) { var i = +row.getAttribute('data-i'); if (editorCats[i]) editorCats[i].name = row.querySelector('.cat-name').value; });
+      editorCats.push({ id: 'c' + Date.now(), name: '', image: '' }); renderCats();
+    });
+    // تغيير كلمة المرور
+    $('#pwBtn').addEventListener('click', function () {
+      var a = $('#np1').value, b = $('#np2').value; $('#pwErr').textContent = '';
+      if (a.length < 6) { $('#pwErr').textContent = 'كلمة المرور ٦ أحرف على الأقل'; return; }
+      if (a !== b) { $('#pwErr').textContent = 'كلمتا المرور غير متطابقتين'; return; }
+      $('#pwBtn').disabled = true;
+      sb.auth.updateUser({ password: a }).then(function (res) {
+        $('#pwBtn').disabled = false;
+        if (res.error) { $('#pwErr').textContent = 'تعذّر: ' + res.error.message; return; }
+        $('#np1').value = ''; $('#np2').value = ''; toast('✅ تم تغيير كلمة المرور');
+      });
+    });
     var ov = c.delivery_prices || {};
     Object.keys(ov).forEach(function (mk) { addOverride(mk, ov[mk]); });
     $('#addOv').addEventListener('click', function () { addOverride('', { office:0, home:0 }); });
@@ -536,6 +600,41 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     // الشعار
     renderLogoBox();
     $('#s_logo_file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) handleLogo(e.target.files[0]); });
+  }
+  function renderCats() {
+    var box = $('#catsList'); if (!box) return;
+    box.innerHTML = editorCats.map(function (c, i) {
+      return '<div class="row cat-row" data-i="' + i + '">'
+        + '<button type="button" class="btn danger sm rm">✕</button>'
+        + '<label>اسم الفئة</label><input type="text" class="cat-name" value="' + esc(c.name || '') + '">'
+        + '<label>صورة الفئة (اختياري)</label>'
+        + '<div class="cat-thumb">' + (c.image ? '<img src="' + esc(c.image) + '" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid var(--line)">' : '<span class="muted">لا صورة</span>') + '</div>'
+        + '<input type="file" class="cat-file" accept="image/*">'
+        + '</div>';
+    }).join('');
+    box.querySelectorAll('.cat-row').forEach(function (row) {
+      var i = +row.getAttribute('data-i');
+      row.querySelector('.cat-name').addEventListener('input', function () { if (editorCats[i]) editorCats[i].name = this.value; });
+      row.querySelector('.rm').addEventListener('click', function () { editorCats.splice(i, 1); renderCats(); });
+      row.querySelector('.cat-file').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) catImg(i, e.target.files[0]); });
+    });
+  }
+  function catImg(i, file) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 200, w = img.width, h = img.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        var data; try { data = cv.toDataURL('image/webp', 0.8); if (data.indexOf('data:image/webp') !== 0) throw 0; }
+        catch (e) { try { data = cv.toDataURL('image/jpeg', 0.82); } catch (e2) { data = ev.target.result; } }
+        if (editorCats[i]) editorCats[i].image = data; renderCats();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
   function renderLogoBox() {
     var box = $('#logoBox'); if (!box) return;
@@ -590,6 +689,15 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.about_text = $('#s_about').value;
     c.contact_text = val('s_ctext'); c.contact_phone = val('s_cphone'); c.contact_whatsapp = val('s_cwa');
     c.contact_email = val('s_cmail'); c.contact_address = val('s_caddr');
+    // الفئات
+    document.querySelectorAll('.cat-row').forEach(function (row) { var i = +row.getAttribute('data-i'); if (editorCats[i]) editorCats[i].name = row.querySelector('.cat-name').value; });
+    c.categories = editorCats.filter(function (x) { return x.name && x.name.trim(); }).map(function (x) { return { id: x.id || ('c' + Math.random().toString(36).slice(2)), name: x.name.trim(), image: x.image || '' }; });
+    // صفحات التذييل
+    c.pages = c.pages || {};
+    ['payment','shipping','terms','returns','privacy','faq'].forEach(function (k) { c.pages[k] = { title: val('pg_' + k + '_t'), content: $('#pg_' + k + '_c').value }; });
+    // التذييل والتواصل
+    c.footer_tagline = val('s_tag');
+    c.social = { whatsapp: '', facebook: val('s_fb_u'), instagram: val('s_ig'), tiktok: val('s_tt'), youtube: val('s_yt') };
     $('#saveStore').disabled = true;
     sb.from('settings').upsert({ id: 1, data: c, updated_at: new Date().toISOString() }).then(function (res) {
       $('#saveStore').disabled = false;

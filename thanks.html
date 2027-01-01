@@ -108,13 +108,33 @@ window.STORE_DEFAULT = {
   contact_phone: "",
   contact_whatsapp: "",
   contact_email: "",
-  contact_address: ""
+  contact_address: "",
+
+  /* الفئات (تظهر في الأعلى بالصفحة الرئيسية وتتحرك) */
+  categories: [
+    { id: "cat1", name: "عروض", image: "" },
+    { id: "cat2", name: "الأكثر مبيعاً", image: "" }
+  ],
+
+  /* التذييل (Footer) */
+  footer_tagline: "تسوّق بكل سهولة وأمان — الدفع عند الاستلام.",
+  social: { whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "" },
+
+  /* صفحات إضافية (محتواها يُحرَّر من اللوحة، روابطها في التذييل) */
+  pages: {
+    payment:  { title: "طرق الدفع",                 content: "نوفّر الدفع عند الاستلام في جميع ولايات الوطن." },
+    shipping: { title: "الشحن والتسليم",            content: "نشحن إلى كل الولايات خلال ٢ إلى ٥ أيام عمل." },
+    terms:    { title: "شروط الاستخدام",            content: "باستخدامك الموقع فأنت توافق على شروط الاستخدام." },
+    returns:  { title: "سياسة الإستبدال والإسترجاع", content: "يمكنك الاستبدال أو الإرجاع خلال ٧ أيام وفق الشروط." },
+    privacy:  { title: "سياسة الخصوصية",            content: "نحترم خصوصيتك ولا نشارك بياناتك مع أي طرف." },
+    faq:      { title: "الأسئلة المتكررة",          content: "أسئلة شائعة حول الطلب والتوصيل والدفع." }
+  }
 };
 
 /* ─── منتجات افتراضية (تظهر قبل إضافة منتجاتك من اللوحة) ─── */
 window.PRODUCTS_DEFAULT = [
   {
-    id: "demo-1", sort: 1, active: true,
+    id: "demo-1", sort: 1, active: true, category: "cat1",
     product_name: "أناقة لا تزول",
     price: 2500, old_price: 3500,
     images: ["1.webp", "2.webp", "3.webp"],
@@ -129,7 +149,7 @@ window.PRODUCTS_DEFAULT = [
     variants: [{ name: "المقاس", options: ["S", "M", "L", "XL", "XXL|200"], required: 1, multiple: 0 }]
   },
   {
-    id: "demo-2", sort: 2, active: true,
+    id: "demo-2", sort: 2, active: true, category: "cat2",
     product_name: "طقم شتوي راقٍ",
     price: 3200, old_price: 4200,
     images: ["3.webp", "2.webp"],
