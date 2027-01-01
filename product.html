@@ -390,6 +390,7 @@ window.STORE_DEFAULT = {
   whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
   whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
   wa_thanks_show: 1,          // إظهار زرّ واتساب في صفحة الشكر (1 إظهار / 0 إخفاء)
+  phone_strict: 1,            // 1: يقبل فقط 05/06/07 أو 213 — 0: أي رقم 10 أرقام أو 12 بـ213
 
   /* السلة المتروكة */
   abandoned_cart: 1,
@@ -756,8 +757,12 @@ window.startLanding = function () {
   if (fShow('name'))
     html.push('<label>الاسم الكامل'+star('name')+'</label><input type="text" id="f_name" autocomplete="name" placeholder="اكتب اسمك الكامل"><div class="ferr" id="e_name">الاسم مطلوب</div>');
 
-  if (fShow('phone'))
-    html.push('<label>رقم الهاتف'+star('phone')+'</label><input type="tel" id="f_phone" inputmode="numeric" autocomplete="tel" placeholder="0xxxxxxxxx" dir="ltr" style="text-align:right"><div class="ferr" id="e_phone">رقم الهاتف غير صحيح</div>');
+  if (fShow('phone')) {
+    var phMsg = (C.phone_strict === 0 || C.phone_strict === false)
+      ? 'أدخل رقماً صحيحاً: 10 أرقام (أو 12 إن بدأ بـ213)'
+      : 'يجب أن يبدأ بـ 05 أو 06 أو 07 (أو 213)';
+    html.push('<label>رقم الهاتف'+star('phone')+'</label><input type="tel" id="f_phone" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="0xxxxxxxxx" dir="ltr" style="text-align:right"><div class="ferr" id="e_phone">'+phMsg+'</div>');
+  }
 
   if (fShow('wilaya')) {
     var opts = '<option value="">— اختر الولاية —</option>';
@@ -874,12 +879,28 @@ window.startLanding = function () {
 
   // الهاتف + حدث Lead + السلة المتروكة
   var phEl = $('f_phone'), leadFired=false;
-  // يقبل: 10 أرقام تبدأ بـ 0، أو 12 رقماً تبدأ بـ 213
-  function phoneOK(v){ v=(v||'').replace(/\D/g,''); return /^0\d{9}$/.test(v) || /^213\d{9}$/.test(v); }
-  if (phEl) phEl.addEventListener('input', function(){
-    this.value=this.value.replace(/[^\d]/g,'');
-    if(phoneOK(this.value)){ if(!leadFired){ leadFired=true; fb('Lead'); } maybeAbandon(); }
-  });
+  // strict: 05/06/07 أو 2135/2136/2137 — غير ذلك: أي 10 أرقام بـ0 أو 12 بـ213
+  function phoneOK(v){
+    v=(v||'').replace(/\D/g,'');
+    if (C.phone_strict === 0 || C.phone_strict === false)
+      return /^0\d{9}$/.test(v) || /^213\d{9}$/.test(v);
+    return /^0[567]\d{8}$/.test(v) || /^213[567]\d{8}$/.test(v);
+  }
+  if (phEl) {
+    phEl.addEventListener('input', function(){
+      var v = this.value.replace(/\D/g,'');
+      var max = (v.indexOf('213') === 0) ? 12 : 10;   // 12 إن بدأ بـ213، وإلا 10
+      if (v.length > max) v = v.slice(0, max);          // منع تجاوز الحد
+      this.value = v;
+      if (phoneOK(v)) { showErr('phone', false); if(!leadFired){ leadFired=true; fb('Lead'); } maybeAbandon(); }
+      else if (v.length >= max) { showErr('phone', true); }   // اكتمل العدد لكنه غير صحيح
+      else { showErr('phone', false); }                        // ما زال يكتب
+    });
+    phEl.addEventListener('blur', function(){
+      var v = (this.value||'').replace(/\D/g,'');
+      showErr('phone', v.length > 0 && !phoneOK(v));            // خطأ إن ترك الحقل بأقل من 10 أو رقم غير صحيح
+    });
+  }
 
   /* ─── السلة المتروكة ─── */
   var orderSent=false, abandonSent=false, abandonTimer=null;

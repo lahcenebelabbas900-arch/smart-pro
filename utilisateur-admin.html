@@ -215,6 +215,7 @@ window.STORE_DEFAULT = {
   whatsapp_number: "",        // الرقم مع رمز الدولة (مثال: 213660112233)
   whatsapp_text: "السلام عليكم، أريد الاستفسار عن منتجاتكم",
   wa_thanks_show: 1,          // إظهار زرّ واتساب في صفحة الشكر (1 إظهار / 0 إخفاء)
+  phone_strict: 1,            // 1: يقبل فقط 05/06/07 أو 213 — 0: أي رقم 10 أرقام أو 12 بـ213
 
   /* السلة المتروكة */
   abandoned_cart: 1,
@@ -701,6 +702,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     H += sec('الألوان', '<div class="grid2">' + fColor('اللون الأساسي', 's_c1', col.primary) + fColor('زر الطلب', 's_c2', col.button) + fColor('السعر الإجمالي', 's_c3', col.total) + fColor('خلفية الصفحة', 's_c4', col.page_bg) + '</div>');
     var fl = c.fields || {}, fk = [['name','الاسم'],['phone','الهاتف'],['wilaya','الولاية'],['baladia','البلدية'],['address','العنوان'],['qty','الكمية']], fh = '';
     fk.forEach(function (k) { var f = fl[k[0]] || {}; fh += '<div class="row" style="display:flex;align-items:center;gap:18px"><b style="min-width:70px">' + esc(k[1]) + '</b><label class="chk"><input type="checkbox" data-fshow="' + k[0] + '" ' + (f.show?'checked':'') + '> إظهار</label><label class="chk"><input type="checkbox" data-freq="' + k[0] + '" ' + (f.req?'checked':'') + '> إجباري</label></div>'; });
+    fh += '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:12px">'
+      + '<label class="chk"><input type="checkbox" id="s_phone_strict" ' + ((c.phone_strict === 0 || c.phone_strict === false) ? '' : 'checked') + '> قبول أرقام هواتف تبدأ فقط بـ 05 أو 06 أو 07 (أو 213)</label>'
+      + '<p class="muted">عند الإلغاء: يُقبل أي رقم من 10 أرقام (أو 12 يبدأ بـ213).</p></div>';
     H += sec('الحقول', fh);
     var dd = c.delivery_default || { office:0, home:0 };
     H += sec('التوصيل', '<label class="chk"><input type="checkbox" id="s_free" ' + (c.free_delivery?'checked':'') + '> التوصيل مجاني لكل الولايات</label>'
@@ -860,6 +864,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.colors = { primary: val('s_c1'), button: val('s_c2'), total: val('s_c3'), page_bg: val('s_c4') };
     c.fields = {};
     document.querySelectorAll('[data-fshow]').forEach(function (e) { var k = e.getAttribute('data-fshow'); c.fields[k] = { show: e.checked?1:0, req: $('[data-freq="'+k+'"]').checked?1:0 }; });
+    c.phone_strict = $('#s_phone_strict').checked ? 1 : 0;
     c.free_delivery = $('#s_free').checked?1:0; c.hide_baladia_for_office = $('#s_hidebal').checked?1:0;
     c.delivery_default = { office: num('s_doff'), home: num('s_dhome') };
     c.delivery_prices = {};
