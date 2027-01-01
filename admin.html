@@ -183,6 +183,10 @@ window.STORE_DEFAULT = {
   thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
   invoice_show: 1,      // إظهار فاتورة الطلب في صفحة الشكر (1 إظهار / 0 إخفاء)
 
+  /* المنتجات المشابهة (من نفس الفئة) في صفحة المنتج */
+  similar_show: 1,      // تفعيل عرض المنتجات المشابهة (1 نعم / 0 لا)
+  similar_count: 4,     // عدد المنتجات المشابهة المعروضة
+
   /* الربط */
   SHEET_URL: "",
   SHEET_SECRET: "",
@@ -548,7 +552,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function editProduct(id) {
     var p = id ? products.filter(function (x) { return x.id === id; })[0] : null;
     var d = (p && p.data) || { product_name:'', price:0, old_price:0, rating:5, images:[], long_desc:'',
-      offers_enabled:1, offers:[], variants_enabled:0, variants:[] };
+      offers_enabled:1, offers:[], variants_enabled:0, variants:[], similar_enabled:1 };
     var active = p ? p.active : true;
     var sort = p ? (p.sort || 0) : (products.length + 1);
     editorImages = (d.images || []).slice();
@@ -570,6 +574,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + fArea('وصف المنتج', 'p_desc', d.long_desc)
       + '<div class="grid2">' + fNum('الترتيب', 'p_sort', sort)
       + '<div><label>الحالة</label><label class="chk"><input type="checkbox" id="p_active" ' + (active ? 'checked' : '') + '> منتج مُفعّل (يظهر في المتجر)</label></div></div>'
+      + '<label class="chk"><input type="checkbox" id="p_similar" ' + ((d.similar_enabled === 0 || d.similar_enabled === false) ? '' : 'checked') + '> إظهار منتجات مشابهة في صفحة هذا المنتج</label>'
       + '</div></div>';
     // العروض
     h += '<div class="card" open><div class="body"><label class="chk"><input type="checkbox" id="p_offers_en" ' + (d.offers_enabled ? 'checked' : '') + '> تفعيل العروض</label>'
@@ -630,6 +635,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       rating: num('p_rating'),
       images: editorImages.slice(),
       category: val('p_cat'),
+      similar_enabled: $('#p_similar').checked ? 1 : 0,
       long_desc: $('#p_desc').value,
       offers_enabled: $('#p_offers_en').checked ? 1 : 0, offers: [],
       variants_enabled: $('#p_vars_en').checked ? 1 : 0, variants: []
@@ -716,6 +722,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + fText('نص زر العودة', 's_th_b', c.thanks_btn)
       + '<label class="chk"><input type="checkbox" id="s_th_show" ' + ((c.thanks_btn_show === 0 || c.thanks_btn_show === false) ? '' : 'checked') + '> إظهار زر «العودة للمتجر»</label>'
       + '<label class="chk"><input type="checkbox" id="s_inv_show" ' + ((c.invoice_show === 0 || c.invoice_show === false) ? '' : 'checked') + '> إظهار فاتورة الطلب (تفاصيل ما ملأه الزبون)</label>');
+    H += sec('المنتجات المشابهة (في صفحة المنتج)', '<label class="chk"><input type="checkbox" id="s_sim_show" ' + ((c.similar_show === 0 || c.similar_show === false) ? '' : 'checked') + '> إظهار منتجات مشابهة من نفس الفئة</label>'
+      + fNum('عدد المنتجات المشابهة', 's_sim_count', (c.similar_count == null ? 4 : c.similar_count))
+      + '<p class="muted">يمكنك تعطيلها لمنتج معيّن من محرّر ذلك المنتج.</p>');
     H += sec('صفحة «من نحن»', fArea('نص الصفحة', 's_about', c.about_text));
     H += sec('صفحة «اتصل بنا»', fText('نص تمهيدي', 's_ctext', c.contact_text)
       + '<div class="grid2">' + fText('الهاتف', 's_cphone', c.contact_phone) + fText('واتساب (مع رمز الدولة)', 's_cwa', c.contact_whatsapp) + '</div>'
@@ -860,6 +869,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.thanks_title = val('s_th_t'); c.thanks_msg = $('#s_th_m').value; c.thanks_note = val('s_th_n'); c.thanks_btn = val('s_th_b');
     c.thanks_btn_show = $('#s_th_show').checked ? 1 : 0;
     c.invoice_show = $('#s_inv_show').checked ? 1 : 0;
+    c.similar_show = $('#s_sim_show').checked ? 1 : 0; c.similar_count = Math.max(1, num('s_sim_count'));
     c.about_text = $('#s_about').value;
     c.contact_text = val('s_ctext'); c.contact_phone = val('s_cphone'); c.contact_whatsapp = val('s_cwa');
     c.contact_email = val('s_cmail'); c.contact_address = val('s_caddr');

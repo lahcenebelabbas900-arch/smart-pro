@@ -24,10 +24,11 @@ html,body{overflow-x:hidden;max-width:100%}
 body{
   margin:0;background:var(--page);color:var(--ink);
   font-family:'Cairo','Segoe UI',system-ui,-apple-system,'Tahoma',Arial,sans-serif;
-  line-height:1.7;padding-bottom:84px;-webkit-font-smoothing:antialiased;
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
 }
 img{max-width:100%;display:block}
-.container{max-width:640px;margin:0 auto;padding:0 14px}
+.container{max-width:640px;margin:0 auto;padding:0 14px 96px;width:100%}
 
 /* ─── الشريط العلوي (الشعار في المنتصف + الروابط) ─── */
 .site-header{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;text-align:center}
@@ -40,7 +41,7 @@ img{max-width:100%;display:block}
 .topnav a.on{color:var(--pri)}
 
 /* التذييل */
-.site-footer{margin-top:36px;border-top:1px solid var(--line);background:#fff;padding:28px 16px 0}
+.site-footer{margin-top:auto;border-top:1px solid var(--line);background:#fff;padding:28px 16px 0}
 .site-footer .ft-top{max-width:720px;margin:0 auto;text-align:center}
 .site-footer .ft-logo{max-height:56px;max-width:170px;object-fit:contain;margin:0 auto 6px;display:block}
 .site-footer .ft-name{font-size:20px;font-weight:900;margin-bottom:6px}
@@ -174,6 +175,10 @@ img{max-width:100%;display:block}
 .pcard .cta{margin-top:auto;width:100%;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
   padding:11px;font-weight:800;font-size:14px}
 .empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
+/* منتجات مشابهة */
+.similar-wrap{margin:28px 0 8px}
+.similar-title{text-align:center;font-size:20px;font-weight:900;margin:0 0 6px}
+.similar-wrap .grid{padding:12px 0}
 
 /* ─── الصور ─── */
 .lp-imgs{display:flex;flex-direction:column;gap:14px;margin:16px 0;position:relative}
@@ -311,6 +316,10 @@ img{max-width:100%;display:block}
       <h2><span class="bar"></span>تفاصيل المنتج</h2>
       <div class="desc-body" id="descBody"></div>
     </div>
+    <div id="similarWrap" class="similar-wrap" style="display:none">
+      <h2 class="similar-title">منتجات مشابهة</h2>
+      <div class="grid" id="similarGrid"></div>
+    </div>
     <p style="text-align:center;margin:18px 0"><a href="index.html" style="color:#64748b;text-decoration:none;font-weight:700">⟵ كل المنتجات</a></p>
   </div>
   <div id="stickyBar" class="sticky-order">
@@ -343,6 +352,10 @@ window.STORE_DEFAULT = {
   thanks_btn: "العودة للمتجر",
   thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
   invoice_show: 1,      // إظهار فاتورة الطلب في صفحة الشكر (1 إظهار / 0 إخفاء)
+
+  /* المنتجات المشابهة (من نفس الفئة) في صفحة المنتج */
+  similar_show: 1,      // تفعيل عرض المنتجات المشابهة (1 نعم / 0 لا)
+  similar_count: 4,     // عدد المنتجات المشابهة المعروضة
 
   /* الربط */
   SHEET_URL: "",
@@ -478,6 +491,37 @@ window.PRODUCTS_DEFAULT = [
     variants: [{ name: "اللون", options: ["أسود", "كحلي"], required: 1, multiple: 0 }]
   }
 ];
+
+</script>
+<script>
+/* الشريط العلوي: يعرض الشعار (أو اسم المتجر) + يبرز الرابط الحالي */
+window.applyHeader = function (S) {
+  S = S || {};
+  var logo = document.getElementById('siteLogo');
+  var name = document.getElementById('siteName');
+  if (logo && S.logo) {
+    logo.src = S.logo; logo.style.display = 'block';
+    if (name) name.style.display = 'none';
+  } else {
+    if (logo) logo.style.display = 'none';
+    if (name) { name.style.display = 'block'; name.textContent = S.store_name || 'المتجر'; }
+  }
+  // إبراز الرابط الحالي
+  var here = (location.pathname.split('/').pop() || 'index.html');
+  var links = document.querySelectorAll('.topnav a');
+  for (var i = 0; i < links.length; i++) {
+    var href = links[i].getAttribute('href');
+    if (href === here || (here === '' && href === 'index.html')) links[i].classList.add('on');
+  }
+};
+
+/* نجوم التقييم (0–5) — تعبئة جزئية مدعومة */
+window.starsHTML = function (r) {
+  r = (r == null || isNaN(r)) ? 5 : Math.max(0, Math.min(5, parseFloat(r)));
+  var pct = (r / 5 * 100).toFixed(1);
+  return '<span class="stars"><span class="stars-bg">★★★★★</span>'
+    + '<span class="stars-fg" style="width:' + pct + '%">★★★★★</span></span>';
+};
 
 </script>
 <script>
@@ -997,10 +1041,8 @@ window.startLanding = function () {
 
   $('submitBtn').addEventListener('click', submitOrder);
 
-  $('soBtn').addEventListener('click', function () {
-    var f=$('ofrm'); if(!f)return;
-    window.scrollTo({ top: f.getBoundingClientRect().top+window.pageYOffset-70, behavior:'smooth' });
-  });
+  // الزر الثابت أسفل الصفحة يقدّم الطلب مباشرة (وإن نقص حقل يُبرزه)
+  $('soBtn').addEventListener('click', function () { submitOrder(); });
 
   (function stickyToggle(){
     var bar=$('stickyBar'), form=$('ofrm'); if(!bar||!form)return;
@@ -1012,6 +1054,52 @@ window.startLanding = function () {
 
   // زرّ واتساب مع اسم المنتج وسعره
   if (window.applyWhatsApp) window.applyWhatsApp(C, { name: C.product_name, price: money(C.price), url: location.href });
+
+  renderSimilar();
+
+  /* ─── منتجات مشابهة (من نفس الفئة) ─── */
+  function renderSimilar() {
+    var wrap = $('similarWrap'); if (!wrap) return;
+    var on = (C.similar_show !== 0 && C.similar_show !== false) && (C.similar_enabled !== 0 && C.similar_enabled !== false);
+    if (!on || !C.category) return;
+    var U = (window.SUPABASE_URL || '').replace(/\/+$/, ''), K = window.SUPABASE_ANON_KEY || '';
+    var count = Math.max(1, parseInt(C.similar_count, 10) || 4);
+
+    function draw(list) {
+      list = list.filter(function (p) { return p.id !== C.id; }).slice(0, count);
+      if (!list.length) return;
+      var g = $('similarGrid');
+      g.innerHTML = list.map(function (p) {
+        var img = (p.images && p.images[0]) || '';
+        var onSale = (p.old_price > p.price && p.price > 0);
+        var price = onSale ? '<span class="old">' + esc(money(p.old_price)) + '</span>' : '';
+        price += '<span class="now">' + esc(money(p.price)) + '</span>';
+        return '<a class="pcard" href="product.html?p=' + encodeURIComponent(p.id) + '">'
+          + '<div class="ph">' + (onSale ? '<span class="disc-badge">تخفيض</span>' : '') + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.product_name) + '" loading="lazy">' : '') + '</div>'
+          + '<div class="pb"><div class="pn">' + esc(p.product_name) + '</div>'
+          + '<div class="stars-row">' + ((window.starsHTML ? window.starsHTML(p.rating) : '')) + '</div>'
+          + '<div class="pp">' + price + '</div>'
+          + '<div class="cta">' + esc(C.txt_submit || 'اطلب الآن') + ' 🛒</div></div></a>';
+      }).join('');
+      wrap.style.display = 'block';
+    }
+
+    if (!U || !K) {
+      var defs = (window.PRODUCTS_DEFAULT || []).filter(function (p) { return p.active !== false && (p.category || '') === C.category; });
+      draw(defs); return;
+    }
+    var sel = 'id,name:data->>product_name,price:data->>price,old:data->>old_price,img:data->images->>0,rating:data->>rating';
+    var url = U + '/rest/v1/products?active=eq.true&data->>category=eq.' + encodeURIComponent(C.category)
+      + '&id=neq.' + encodeURIComponent(C.id) + '&select=' + encodeURIComponent(sel) + '&order=sort&limit=' + (count + 1);
+    fetch(url, { headers: { apikey: K, Authorization: 'Bearer ' + K }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        draw((rows || []).map(function (row) {
+          return { id: row.id, product_name: row.name, price: parseFloat(row.price) || 0,
+            old_price: parseFloat(row.old) || 0, rating: row.rating, images: row.img ? [row.img] : [] };
+        }));
+      }).catch(function () {});
+  }
 };
 
 </script>

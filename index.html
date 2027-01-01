@@ -24,10 +24,11 @@ html,body{overflow-x:hidden;max-width:100%}
 body{
   margin:0;background:var(--page);color:var(--ink);
   font-family:'Cairo','Segoe UI',system-ui,-apple-system,'Tahoma',Arial,sans-serif;
-  line-height:1.7;padding-bottom:84px;-webkit-font-smoothing:antialiased;
+  line-height:1.7;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
 }
 img{max-width:100%;display:block}
-.container{max-width:640px;margin:0 auto;padding:0 14px}
+.container{max-width:640px;margin:0 auto;padding:0 14px 96px;width:100%}
 
 /* ─── الشريط العلوي (الشعار في المنتصف + الروابط) ─── */
 .site-header{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;text-align:center}
@@ -40,7 +41,7 @@ img{max-width:100%;display:block}
 .topnav a.on{color:var(--pri)}
 
 /* التذييل */
-.site-footer{margin-top:36px;border-top:1px solid var(--line);background:#fff;padding:28px 16px 0}
+.site-footer{margin-top:auto;border-top:1px solid var(--line);background:#fff;padding:28px 16px 0}
 .site-footer .ft-top{max-width:720px;margin:0 auto;text-align:center}
 .site-footer .ft-logo{max-height:56px;max-width:170px;object-fit:contain;margin:0 auto 6px;display:block}
 .site-footer .ft-name{font-size:20px;font-weight:900;margin-bottom:6px}
@@ -174,6 +175,10 @@ img{max-width:100%;display:block}
 .pcard .cta{margin-top:auto;width:100%;background:var(--btn);color:#fff;text-align:center;border-radius:10px;
   padding:11px;font-weight:800;font-size:14px}
 .empty-store{text-align:center;color:var(--mut);padding:60px 20px;font-weight:700}
+/* منتجات مشابهة */
+.similar-wrap{margin:28px 0 8px}
+.similar-title{text-align:center;font-size:20px;font-weight:900;margin:0 0 6px}
+.similar-wrap .grid{padding:12px 0}
 
 /* ─── الصور ─── */
 .lp-imgs{display:flex;flex-direction:column;gap:14px;margin:16px 0;position:relative}
@@ -339,6 +344,10 @@ window.STORE_DEFAULT = {
   thanks_btn: "العودة للمتجر",
   thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
   invoice_show: 1,      // إظهار فاتورة الطلب في صفحة الشكر (1 إظهار / 0 إخفاء)
+
+  /* المنتجات المشابهة (من نفس الفئة) في صفحة المنتج */
+  similar_show: 1,      // تفعيل عرض المنتجات المشابهة (1 نعم / 0 لا)
+  similar_count: 4,     // عدد المنتجات المشابهة المعروضة
 
   /* الربط */
   SHEET_URL: "",
