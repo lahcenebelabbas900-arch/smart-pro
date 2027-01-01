@@ -235,6 +235,9 @@ window.STORE_DEFAULT = {
   txt_delivery_lbl: "اختيار مكان التوصيل 🚚",
   txt_summary:      "🛒 ملخص الطلب",
   txt_submit:       "اطلب الآن",
+  btn_price_show:   1,        // إظهار السعر على يمين زر «اطلب الآن» (1 إظهار / 0 إخفاء)
+  btn_price_bg:     "#ef4444", // لون شارة السعر المائلة
+  btn_price_size:   13,        // حجم خط شارة السعر (px)
 
   /* الألوان */
   colors: { primary: "#16a34a", button: "#22c55e", total: "#dc2626", page_bg: "#f1f5f9" },
@@ -699,7 +702,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<div id="catsList"></div><button type="button" class="btn sec sm" id="addCat">➕ إضافة فئة</button>');
     H += sec('البيكسلات (فيسبوك / تيك توك)', '<p class="muted">أضف بيكسلاً واحداً أو أكثر. تُطلق الأحداث على جميعها معاً (بما فيها الشراء في صفحة الشكر).</p>'
       + '<div id="pixList"></div><button type="button" class="btn sec sm" id="addPix">➕ إضافة بيكسل</button>');
-    H += sec('النصوص', fText('عنوان الاستمارة', 's_ft', c.txt_form_title) + fText('النص التعريفي', 's_fs', c.txt_form_sub) + fText('عنوان التوصيل', 's_dl', c.txt_delivery_lbl) + '<div class="grid2">' + fText('عنوان الملخّص', 's_sm', c.txt_summary) + fText('نص زر الطلب', 's_sub', c.txt_submit) + '</div>');
+    H += sec('النصوص', fText('عنوان الاستمارة', 's_ft', c.txt_form_title) + fText('النص التعريفي', 's_fs', c.txt_form_sub) + fText('عنوان التوصيل', 's_dl', c.txt_delivery_lbl) + '<div class="grid2">' + fText('عنوان الملخّص', 's_sm', c.txt_summary) + fText('نص زر الطلب', 's_sub', c.txt_submit) + '</div>'
+      + '<label class="chk"><input type="checkbox" id="s_btnprice" ' + ((c.btn_price_show === 0 || c.btn_price_show === false) ? '' : 'checked') + '> إظهار السعر على يمين زرّ «اطلب الآن»</label>'
+      + '<div class="grid2">' + fColor('لون شارة السعر', 's_bpbg', c.btn_price_bg || '#ef4444') + fNum('حجم خط الشارة (px)', 's_bpsize', (c.btn_price_size == null ? 13 : c.btn_price_size)) + '</div>');
     H += sec('الألوان', '<div class="grid2">' + fColor('اللون الأساسي', 's_c1', col.primary) + fColor('زر الطلب', 's_c2', col.button) + fColor('السعر الإجمالي', 's_c3', col.total) + fColor('خلفية الصفحة', 's_c4', col.page_bg) + '</div>');
     var fl = c.fields || {}, fk = [['name','الاسم'],['phone','الهاتف'],['wilaya','الولاية'],['baladia','البلدية'],['address','العنوان'],['qty','الكمية']], fh = '';
     fk.forEach(function (k) { var f = fl[k[0]] || {}; fh += '<div class="row" style="display:flex;align-items:center;gap:18px"><b style="min-width:70px">' + esc(k[1]) + '</b><label class="chk"><input type="checkbox" data-fshow="' + k[0] + '" ' + (f.show?'checked':'') + '> إظهار</label><label class="chk"><input type="checkbox" data-freq="' + k[0] + '" ' + (f.req?'checked':'') + '> إجباري</label></div>'; });
@@ -862,6 +867,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     });
     c.FB_PIXEL_ID = '';   // انتقل إلى قائمة pixels
     c.txt_form_title = val('s_ft'); c.txt_form_sub = val('s_fs'); c.txt_delivery_lbl = val('s_dl'); c.txt_summary = val('s_sm'); c.txt_submit = val('s_sub');
+    c.btn_price_show = $('#s_btnprice').checked ? 1 : 0;
+    c.btn_price_bg = val('s_bpbg'); c.btn_price_size = Math.max(9, Math.min(28, num('s_bpsize') || 13));
     c.colors = { primary: val('s_c1'), button: val('s_c2'), total: val('s_c3'), page_bg: val('s_c4') };
     c.fields = {};
     document.querySelectorAll('[data-fshow]').forEach(function (e) { var k = e.getAttribute('data-fshow'); c.fields[k] = { show: e.checked?1:0, req: $('[data-freq="'+k+'"]').checked?1:0 }; });
