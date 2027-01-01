@@ -961,5 +961,174 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
 })();
 
 </script>
+<script>
+/* ============================================================
+   ترجمة لوحة التحكم (عربي/فرنسي) — مستقلّة تماماً عن موقع الزبون.
+   تعمل بقاموس داخلي فوري: لا Google، لا كوكي مشتركة، تخزين منفصل
+   (admin_lang). فلا تتأثر أبداً بترجمة الزبون ولا تؤثّر فيها.
+   ============================================================ */
+(function () {
+  'use strict';
+  var I18N = {
+    "دخول": "Connexion", "خروج": "Déconnexion", "عروض": "Offres", "الاسم": "Nom", "إظهار": "Afficher",
+    "السعر": "Prix", "إضافة": "Ajouter", "الفئة": "Catégorie", "العملة": "Devise", "النصوص": "Textes",
+    "الحقول": "Champs", "إجباري": "Obligatoire", "الهاتف": "Téléphone", "الكمية": "Quantité",
+    "للمكتب": "Au bureau", "للمنزل": "À domicile", "⟵ رجوع": "⟵ Retour", "الحالة": "Statut",
+    "العنوان": "Adresse", "لا صورة": "Pas d'image", "الألوان": "Couleurs", "الولاية": "Wilaya",
+    "البلدية": "Commune", "التوصيل": "Livraison", "المحتوى": "Contenu", "الترتيب": "Ordre",
+    "زر الطلب": "Bouton de commande", "اسم الفئة": "Nom de la catégorie", "نص الصفحة": "Texte de la page",
+    "نص تمهيدي": "Texte d'introduction", "منتج جديد": "Nouveau produit", "👁️ المتجر": "👁️ La boutique",
+    "اسم المتجر": "Nom de la boutique", "زرّ واتساب": "Bouton WhatsApp", "اسم المنتج": "Nom du produit",
+    "صور المنتج": "Images du produit", "وصف المنتج": "Description du produit", "كلمة المرور": "Mot de passe",
+    "➕ منتج جديد": "➕ Nouveau produit", "النص الفرعي": "Sous-titre", "➕ إضافة فئة": "➕ Ajouter une catégorie",
+    "نص زر الطلب": "Texte du bouton de commande", "ملاحظة أسفل": "Note en bas", "رابط فيسبوك": "Lien Facebook",
+    "رابط يوتيوب": "Lien YouTube", "➕ إضافة عرض": "➕ Ajouter une offre", "🛍️ المنتجات": "🛍️ Produits",
+    "خلفية الصفحة": "Fond de page", "خلال كم ساعة": "Dans combien d'heures", "نص زر العودة": "Texte du bouton de retour",
+    "رابط تيك توك": "Lien TikTok", "— بدون فئة —": "— Sans catégorie —", "تفعيل العروض": "Activer les offres",
+    "📊 الإحصائيات": "📊 Statistiques", "المتجر والربط": "Boutique et connexion", "➕ إضافة بيكسل": "➕ Ajouter un pixel",
+    "النص التعريفي": "Texte de présentation", "عنوان التوصيل": "Titre de livraison", "عنوان الملخّص": "Titre du résumé",
+    "اللون الأساسي": "Couleur principale", "➕ إضافة ولاية": "➕ Ajouter une wilaya", "صفحة «من نحن»": "Page « À propos »",
+    "رابط إنستغرام": "Lien Instagram", "الأكثر مبيعاً": "Les plus vendus", "💾 حفظ المنتج": "💾 Enregistrer le produit",
+    "🔐 لوحة التحكم": "🔐 Panneau d'administration", "⚙️ لوحة التحكم": "⚙️ Panneau d'administration",
+    "السعر الإجمالي": "Prix total", "السلة المتروكة": "Panier abandonné", "ثواني الانتظار": "Secondes d'attente",
+    "➕ إضافة متغيّر": "➕ Ajouter une variante", "حفظ كلمة المرور": "Enregistrer le mot de passe",
+    "عنوان الاستمارة": "Titre du formulaire", "صفحة «اتصل بنا»": "Page « Contactez-nous »",
+    "إجمالي الزيارات": "Total des visites", "إجمالي المبيعات": "Total des ventes", "السعر الافتراضي:": "Prix par défaut :",
+    "عنوان: طرق الدفع": "Titre : Moyens de paiement", "نبذة أسفل الشعار": "Slogan sous le logo",
+    "تفعيل المتغيّرات": "Activer les variantes", "البريد الإلكتروني": "E-mail", "نسيت كلمة المرور؟": "Mot de passe oublié ?",
+    "تأكيد كلمة المرور": "Confirmer le mot de passe", "إظهار كلمة المرور": "Afficher le mot de passe",
+    "⚙️ إعدادات المتجر": "⚙️ Paramètres de la boutique", "تغيير كلمة المرور": "Changer le mot de passe",
+    "السعر قبل التخفيض": "Prix avant réduction", "أو الصق رابط صورة": "Ou collez un lien d'image",
+    "التقييم (نجوم 0-5)": "Note (étoiles 0-5)", "كلمة المرور الجديدة": "Nouveau mot de passe",
+    "الزيارات حسب المنتج": "Visites par produit", "لا توجد بيانات بعد.": "Aucune donnée pour le moment.",
+    "المبيعات حسب المنتج": "Ventes par produit", "إرسال رابط الاسترجاع": "Envoyer le lien de récupération",
+    "صورة الفئة (اختياري)": "Image de la catégorie (facultatif)", "تفعيل السلة المتروكة": "Activer le panier abandonné",
+    "💾 حفظ إعدادات المتجر": "💾 Enregistrer les paramètres", "عدد المنتجات المشابهة": "Nombre de produits similaires",
+    "عنوان: الشحن والتسليم": "Titre : Expédition et livraison", "عنوان: شروط الاستخدام": "Titre : Conditions d'utilisation",
+    "عنوان: سياسة الخصوصية": "Titre : Politique de confidentialité",
+    "منع تكرار نفس عنوان IP": "Empêcher la répétition de la même adresse IP",
+    "صفحة الشكر (بعد الطلب)": "Page de remerciement (après commande)", "الرسالة (سطر لكل فقرة)": "Message (une ligne par paragraphe)",
+    "واتساب (مع رمز الدولة)": "WhatsApp (avec indicatif pays)", "التذييل وروابط التواصل": "Pied de page et réseaux sociaux",
+    "تخصيص ولايات (اختياري):": "Personnaliser les wilayas (facultatif) :", "عدد الطلبات المسموح بها": "Nombre de commandes autorisées",
+    "عنوان: الأسئلة المتكررة": "Titre : Questions fréquentes", "🔑 تعيين كلمة مرور جديدة": "🔑 Définir un nouveau mot de passe",
+    "منع تكرار نفس رقم الهاتف": "Empêcher la répétition du même numéro", "إظهار زر «العودة للمتجر»": "Afficher le bouton « Retour à la boutique »",
+    "نص الزر (يفتح صفحة الفئات)": "Texte du bouton (ouvre la page des catégories)",
+    "التوصيل مجاني لكل الولايات": "Livraison gratuite pour toutes les wilayas", "رقم واتساب (مع رمز الدولة)": "Numéro WhatsApp (avec indicatif pays)",
+    "الحماية من الطلبات الوهمية": "Protection contre les fausses commandes", "رابط Google Sheet (‎/exec‎)": "Lien Google Sheet (/exec)",
+    "اتركها فارغة لإخفاء الجملة.": "Laissez vide pour masquer la phrase.", "البيكسلات (فيسبوك / تيك توك)": "Pixels (Facebook / TikTok)",
+    "منتج مُفعّل (يظهر في المتجر)": "Produit activé (visible dans la boutique)", "📦 استيراد المنتجات الافتراضية": "📦 Importer les produits par défaut",
+    "تفعيل زرّ واتساب في كل الصفحات": "Activer le bouton WhatsApp sur toutes les pages", "نص بجانب الزر (فارغ = لا يظهر)": "Texte à côté du bouton (vide = masqué)",
+    "إظهار زرّ واتساب في صفحة الشكر": "Afficher le bouton WhatsApp sur la page de remerciement",
+    "اكتب كلمة المرور الجديدة لحسابك": "Saisissez le nouveau mot de passe de votre compte",
+    "أدخل بريدك لإرسال رابط الاسترجاع": "Saisissez votre e-mail pour recevoir le lien de récupération",
+    "إخفاء البلدية عند التوصيل للمكتب": "Masquer la commune pour la livraison au bureau",
+    "إظهار منتجات مشابهة من نفس الفئة": "Afficher des produits similaires de la même catégorie",
+    "تفعيل الحماية من الطلبات المكرّرة": "Activer la protection contre les commandes en double",
+    "عنوان: سياسة الإستبدال والإسترجاع": "Titre : Politique d'échange et de retour",
+    "الفئات (تظهر أعلى الصفحة الرئيسية)": "Catégories (affichées en haut de la page d'accueil)",
+    "المنتجات المشابهة (في صفحة المنتج)": "Produits similaires (sur la page produit)",
+    "صفحات التذييل (طرق الدفع، الشحن...)": "Pages du pied de page (paiement, expédition...)",
+    "الجملة الترويجية (فوق سلايدر الفئات)": "Phrase promotionnelle (au-dessus du slider des catégories)",
+    "رسالة افتراضية (لغير صفحات المنتجات)": "Message par défaut (hors pages produit)",
+    "شعار المتجر (يظهر بالأعلى في المنتصف)": "Logo de la boutique (affiché en haut au centre)",
+    "سجّل الدخول لإدارة المنتجات والإعدادات": "Connectez-vous pour gérer les produits et les paramètres",
+    "أسئلة شائعة حول الطلب والتوصيل والدفع.": "Questions fréquentes sur la commande, la livraison et le paiement.",
+    "إظهار منتجات مشابهة في صفحة هذا المنتج": "Afficher des produits similaires sur la page de ce produit",
+    "لا يوجد شعار — سيظهر اسم المتجر بدلاً منه.": "Aucun logo — le nom de la boutique sera affiché à la place.",
+    "إظهار فاتورة الطلب (تفاصيل ما ملأه الزبون)": "Afficher la facture (détails saisis par le client)",
+    "يمكنك تعطيلها لمنتج معيّن من محرّر ذلك المنتج.": "Vous pouvez la désactiver pour un produit depuis son éditeur.",
+    "يُصغَّر الشعار تلقائياً. يُفضّل PNG بخلفية شفافة.": "Le logo est redimensionné automatiquement. PNG à fond transparent recommandé.",
+    "أيقونة واتساب تُؤخذ من رقم واتساب أعلاه تلقائياً.": "L'icône WhatsApp utilise automatiquement le numéro ci-dessus.",
+    "قبول أرقام هواتف تبدأ فقط بـ 05 أو 06 أو 07 (أو 213)": "N'accepter que les numéros commençant par 05, 06 ou 07 (ou 213)",
+    "عند الإلغاء: يُقبل أي رقم من 10 أرقام (أو 12 يبدأ بـ213).": "Si désactivé : tout numéro de 10 chiffres (ou 12 commençant par 213) est accepté.",
+    "لا توجد منتجات. اضغط «منتج جديد»، أو استورد المنتجات التجريبية:": "Aucun produit. Cliquez sur « Nouveau produit » ou importez les produits de démo :",
+    "تُحتسب الزيارات عند فتح صفحة المنتج، والمبيعات عند إتمام الطلب.": "Les visites sont comptées à l'ouverture de la page produit, et les ventes à la validation de la commande.",
+    "الخيارات: خيار في كل سطر. لسعر إضافي: الخيار|السعر (مثال: XXL|200)": "Options : une par ligne. Pour un prix supplémentaire : option|prix (ex : XXL|200)",
+    "اختر صورة أو أكثر من جهازك (تُضغط تلقائياً). الصورة الأولى هي الرئيسية.": "Choisissez une ou plusieurs images (compressées automatiquement). La première est l'image principale.",
+    "في صفحة المنتج تُملأ الرسالة تلقائياً باسم المنتج وسعره. مثال للرقم: 213660112233": "Sur la page produit, le message est rempli automatiquement avec le nom et le prix. Exemple : 213660112233",
+    "أضف بيكسلاً واحداً أو أكثر. تُطلق الأحداث على جميعها معاً (بما فيها الشراء في صفحة الشكر).": "Ajoutez un ou plusieurs pixels. Les événements se déclenchent sur tous (y compris l'achat sur la page de remerciement).",
+    "أضف فئات وأسندها للمنتجات. اضغط فئة في المتجر لعرض منتجاتها. أضف صورة لكل فئة لتظهر في بطاقتها.": "Ajoutez des catégories et assignez-les aux produits. Cliquez sur une catégorie dans la boutique pour voir ses produits. Ajoutez une image à chaque catégorie.",
+    /* رسائل شائعة */
+    "تم حفظ المنتج": "Produit enregistré", "تم حفظ الإعدادات": "Paramètres enregistrés",
+    "جارٍ الإرسال...": "Envoi en cours...", "جارٍ الحفظ...": "Enregistrement...", "جارٍ تحميل الإحصائيات...": "Chargement des statistiques...",
+    "تعذّر الحفظ": "Échec de l'enregistrement", "بيانات الدخول غير صحيحة": "Identifiants incorrects",
+    "أدخل البريد وكلمة المرور": "Saisissez l'e-mail et le mot de passe"
+  };
+  var RX = [
+    [/^المنتجات \((\d+)\)$/, "Produits ($1)"],
+    [/^(\d+) تقييم$/, "$1 avis"]
+  ];
+
+  var LANG = 'ar';
+  try { LANG = localStorage.getItem('admin_lang') || 'ar'; } catch (e) {}
+
+  function tr(s) {
+    if (LANG !== 'fr' || s == null) return s;
+    var t = s.trim(); if (!t) return s;
+    var f = I18N[t];
+    if (f === undefined) { for (var i = 0; i < RX.length; i++) { if (RX[i][0].test(t)) { f = t.replace(RX[i][0], RX[i][1]); break; } } }
+    if (f === undefined) return s;
+    return s.replace(t, f);
+  }
+
+  var applying = false, tmr = null;
+  function trAttr(el, a) {
+    var k = '__o_' + a;
+    if (el[k] === undefined) { var o = el.getAttribute(a); if (o === null) return; el[k] = o; }
+    var v = (LANG === 'fr') ? tr(el[k]) : el[k];
+    if (el.getAttribute(a) !== v) el.setAttribute(a, v);
+  }
+  function apply() {
+    applying = true;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var pn = n.parentNode && n.parentNode.nodeName;
+      if (pn === 'SCRIPT' || pn === 'STYLE' || pn === 'TEXTAREA' || pn === 'OPTION') continue;
+      if (n.__o === undefined) n.__o = n.nodeValue;
+      var nv = (LANG === 'fr') ? tr(n.__o) : n.__o;
+      if (n.nodeValue !== nv) n.nodeValue = nv;
+    }
+    var els = document.querySelectorAll('[placeholder],[aria-label],[title]');
+    for (var i = 0; i < els.length; i++) { trAttr(els[i], 'placeholder'); trAttr(els[i], 'aria-label'); trAttr(els[i], 'title'); }
+    applying = false;
+  }
+
+  var FR = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#2b4fa3"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#e8453c"/></svg>';
+  var DZ = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#1a8f4a"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.6" fill="#d21f2b"/><circle cx="16.7" cy="10" r="4.5" fill="#fff"/><path d="M15.3 10l4.4-1.45-2.72 3.75V7.7l2.72 3.75z" fill="#d21f2b"/></svg>';
+
+  var st = document.createElement('style');
+  st.textContent = '.admin-lang{position:fixed;top:10px;inset-inline-start:12px;z-index:100000;display:flex;gap:6px;background:#fff;padding:5px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.16);direction:ltr}'
+    + '.alang-b{width:40px;height:28px;padding:0;border:1.5px solid #d9d9d9;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}'
+    + '.alang-b svg{width:25px;height:16px;display:block;border-radius:3px}'
+    + '.alang-b.is-on{border:2.5px solid #16a34a}';
+  document.head.appendChild(st);
+
+  function mark(box) { var bs = box.querySelectorAll('.alang-b'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('is-on', bs[i].getAttribute('data-l') === LANG); }
+  function build() {
+    if (document.getElementById('admin-lang')) return;
+    var box = document.createElement('div'); box.id = 'admin-lang'; box.className = 'admin-lang';
+    box.innerHTML = '<button type="button" class="alang-b" data-l="fr" aria-label="Francais">' + FR + '</button>'
+      + '<button type="button" class="alang-b" data-l="ar" aria-label="Arabe">' + DZ + '</button>';
+    document.body.appendChild(box); mark(box);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.alang-b') : null; if (!b) return;
+      LANG = b.getAttribute('data-l') === 'fr' ? 'fr' : 'ar';
+      try { localStorage.setItem('admin_lang', LANG); } catch (_) {}
+      mark(box); apply();
+    });
+  }
+
+  if (document.readyState !== 'loading') build(); else document.addEventListener('DOMContentLoaded', build);
+
+  // إعادة الترجمة عند إعادة رسم اللوحة (التبويبات/المحرّر) أثناء الفرنسية
+  new MutationObserver(function () {
+    if (applying || LANG !== 'fr') return;
+    clearTimeout(tmr); tmr = setTimeout(apply, 60);
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+
+  if (LANG === 'fr') { if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply); }
+})();
+
+</script>
 </body>
 </html>
