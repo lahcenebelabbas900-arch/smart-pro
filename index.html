@@ -191,15 +191,15 @@ img{max-width:100%;display:block}
 .similar-wrap .grid{padding:12px 0}
 
 /* ─── الصور ─── */
-.lp-imgs{display:flex;flex-direction:column;gap:14px;margin:16px 0;position:relative}
+.lp-imgs{display:flex;flex-direction:column;gap:0;margin:0;position:relative}
 .lp-disc{position:absolute;top:12px;right:12px;z-index:2;background:#ef4444;color:#fff;
   font-size:14px;font-weight:800;padding:6px 16px;border-radius:10px;box-shadow:0 3px 10px rgba(239,68,68,.45)}
-.lp-imgs img{width:100%;height:auto;border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.lp-imgs img{width:100%;height:auto;display:block;border-radius:0}
 .lp-imgs img.flash{animation:lpflash 1.1s ease}
 @keyframes lpflash{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
 
 /* ─── معلومات المنتج + الاستمارة ─── */
-.pinfo-form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-top:6px}
+.pinfo-form{background:#fff;border:1px solid var(--line);border-radius:0 0 16px 16px;padding:20px 18px;margin-top:0}
 .pinfo-form h1{font-size:23px;font-weight:900;margin:0 0 12px;line-height:1.35}
 .prow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .prow .now{font-size:38px;font-weight:900;color:var(--pri)}
@@ -278,9 +278,9 @@ img{max-width:100%;display:block}
   padding:16px;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;
   box-shadow:0 8px 20px rgba(22,163,74,.28);position:relative;display:flex;align-items:center;justify-content:center}
 /* السعر على يمين زرّ الطلب (قابل للإخفاء من اللوحة) */
-.btn-price{position:absolute;top:-12px;right:10px;background:#ef4444;color:#fff;
+.btn-price{position:absolute;bottom:calc(100% - 7px);right:10px;background:#ef4444;color:#fff;
   font-weight:900;font-size:13px;padding:.32em .95em;border-radius:30px;box-shadow:0 3px 9px rgba(0,0,0,.25);
-  white-space:nowrap;direction:ltr;z-index:2;transform:rotate(-10deg)}
+  white-space:nowrap;direction:ltr;z-index:2;transform:rotate(-9deg);transform-origin:bottom right}
 .submit-btn:active{transform:scale(.99)}
 .submit-btn:disabled{opacity:.6}
 #msg{display:none;padding:11px 14px;border-radius:10px;margin-top:10px;font-weight:700;font-size:13.5px}
