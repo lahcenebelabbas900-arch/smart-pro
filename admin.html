@@ -99,6 +99,15 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
 .vopt-row .vo-price{flex:1}
 .vopt-row .vo-rm{flex-shrink:0}
 
+/* الإحصائيات */
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat-box{background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:18px;text-align:center}
+.stat-n{font-size:34px;font-weight:900;color:var(--pri,#16a34a)}
+.stat-l{color:#64748b;font-size:14px;font-weight:700;margin-top:4px}
+.stat-tbl{width:100%;border-collapse:collapse}
+.stat-tbl td{padding:9px 6px;border-bottom:1px solid #eef2f7;font-size:14px}
+.stat-tbl tr:last-child td{border-bottom:none}
+
 </style>
 </head>
 <body>
@@ -127,6 +136,7 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
     <input type="password" id="rec1" autocomplete="new-password" placeholder="••••••••">
     <label>تأكيد كلمة المرور</label>
     <input type="password" id="rec2" autocomplete="new-password" placeholder="••••••••">
+    <label class="chk"><input type="checkbox" id="recShow"> إظهار كلمة المرور</label>
     <div class="err-msg" id="recErr"></div>
     <button class="btn" id="recBtn" style="width:100%;margin-top:14px">حفظ كلمة المرور</button>
   </div>
@@ -140,6 +150,7 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
     <div class="tabs">
       <button class="tab on" id="tabProducts">🛍️ المنتجات</button>
       <button class="tab" id="tabStore">⚙️ إعدادات المتجر</button>
+      <button class="tab" id="tabStats">📊 الإحصائيات</button>
     </div>
     <div id="adminBody"></div>
   </div>
@@ -163,6 +174,13 @@ window.STORE_DEFAULT = {
   hero_title: "منتجاتنا أصلية و ذات جودة عالية",
   hero_sub: "تصفّح قائمة المنتجات الأكثر رواجاً",
   hero_btn: "افضل الفئات",
+
+  /* صفحة الشكر — قابلة للتعديل من اللوحة */
+  thanks_title: "تم استلام طلبك بنجاح!",
+  thanks_msg: "شكراً لك، سنتصل بك قريباً لتأكيد الطلب.\nالدفع عند الاستلام 🚚",
+  thanks_note: "يُرجى الاحتفاظ برقم الطلب للمتابعة.",
+  thanks_btn: "العودة للمتجر",
+  thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* الربط */
   SHEET_URL: "",
@@ -384,6 +402,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function showRecover() {
     $('#loginView').classList.add('hidden'); $('#panelView').classList.add('hidden');
     $('#recoverView').classList.remove('hidden');
+    if ($('#recShow')) $('#recShow').onchange = function () {
+      var t = this.checked ? 'text' : 'password'; $('#rec1').type = t; $('#rec2').type = t;
+    };
     $('#recBtn').onclick = function () {
       var a = $('#rec1').value, b = $('#rec2').value; $('#recErr').textContent = '';
       if (!a || a.length < 6) { $('#recErr').textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
@@ -407,6 +428,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     $('#panelView').classList.remove('hidden');
     $('#tabProducts').addEventListener('click', function(){ setTab('products'); });
     $('#tabStore').addEventListener('click', function(){ setTab('store'); });
+    if ($('#tabStats')) $('#tabStats').addEventListener('click', function(){ setTab('stats'); });
     // نحمّل الإعدادات مرة لتتوفّر الفئات في محرّر المنتج
     sb.from('settings').select('data').eq('id', 1).maybeSingle().then(function (res) {
       store = Object.assign({}, JSON.parse(JSON.stringify(SD)), (res.data && res.data.data) || {});
@@ -416,7 +438,51 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function setTab(t) {
     $('#tabProducts').classList.toggle('on', t === 'products');
     $('#tabStore').classList.toggle('on', t === 'store');
-    if (t === 'products') loadProducts(); else loadStore();
+    if ($('#tabStats')) $('#tabStats').classList.toggle('on', t === 'stats');
+    if (t === 'products') loadProducts();
+    else if (t === 'stats') loadStats();
+    else loadStore();
+  }
+
+  /* ============================================================
+     الإحصائيات (زيارات + مبيعات، إجمالي وحسب المنتج)
+     ============================================================ */
+  function loadStats() {
+    $('#adminBody').innerHTML = '<p class="muted">جارٍ تحميل الإحصائيات...</p>';
+    // أسماء المنتجات
+    var names = {};
+    Promise.all([
+      sb.from('products').select('id,data').then(function (r) { return r.data || []; }).catch(function () { return []; }),
+      sb.from('events').select('type,product_id').order('id', { ascending: false }).limit(50000)
+        .then(function (r) { return r.error ? { err: r.error } : (r.data || []); }).catch(function (e) { return { err: e }; })
+    ]).then(function (res) {
+      (res[0] || []).forEach(function (p) { names[p.id] = (p.data && p.data.product_name) || p.id; });
+      var ev = res[1];
+      if (ev && ev.err) {
+        $('#adminBody').innerHTML = '<div class="card"><div class="body"><h3>الإحصائيات غير مهيّأة بعد</h3>'
+          + '<p class="muted">أنشئ جدول الإحصائيات مرة واحدة: افتح Supabase ← SQL Editor وشغّل محتوى ملف <b>stats-setup.sql</b> المرفق، ثم عُد هنا.</p></div></div>';
+        return;
+      }
+      var visTotal = 0, saleTotal = 0, visP = {}, saleP = {};
+      ev.forEach(function (e) {
+        if (e.type === 'visit') { visTotal++; if (e.product_id) visP[e.product_id] = (visP[e.product_id] || 0) + 1; }
+        else if (e.type === 'sale') { saleTotal++; if (e.product_id) saleP[e.product_id] = (saleP[e.product_id] || 0) + 1; }
+      });
+      function tbl(title, obj) {
+        var ids = Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; });
+        if (!ids.length) return '<div class="card"><div class="body"><h3>' + title + '</h3><p class="muted">لا توجد بيانات بعد.</p></div></div>';
+        var rows = ids.map(function (id) { return '<tr><td>' + esc(names[id] || id) + '</td><td style="text-align:left;font-weight:800">' + obj[id] + '</td></tr>'; }).join('');
+        return '<div class="card"><div class="body"><h3>' + title + '</h3><table class="stat-tbl"><tbody>' + rows + '</tbody></table></div></div>';
+      }
+      var H = '<div class="stat-cards">'
+        + '<div class="stat-box"><div class="stat-n">' + visTotal + '</div><div class="stat-l">إجمالي الزيارات</div></div>'
+        + '<div class="stat-box"><div class="stat-n">' + saleTotal + '</div><div class="stat-l">إجمالي المبيعات</div></div>'
+        + '</div>';
+      H += tbl('الزيارات حسب المنتج', visP);
+      H += tbl('المبيعات حسب المنتج', saleP);
+      H += '<p class="muted" style="text-align:center">تُحتسب الزيارات عند فتح صفحة المنتج، والمبيعات عند إتمام الطلب.</p>';
+      $('#adminBody').innerHTML = H;
+    });
   }
 
   /* ============================================================
@@ -643,6 +709,11 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<label class="chk"><input type="checkbox" id="s_og_ip" ' + (c.order_guard_ip?'checked':'') + '> منع تكرار نفس عنوان IP</label>'
       + '<div class="grid2">' + fNum('عدد الطلبات المسموح بها', 's_og_limit', c.order_guard_limit == null ? 1 : c.order_guard_limit) + fNum('خلال كم ساعة', 's_og_hours', c.order_guard_hours) + '</div>'
       + '<p class="muted">يُسمح لكل زبون بهذا العدد من الطلبات (بنفس الرقم/الـIP) خلال المدّة، ثم يُمنع. يُخزَّن تجزئة فقط (لا يُحفظ الرقم الحقيقي).</p>');
+    H += sec('صفحة الشكر (بعد الطلب)', fText('العنوان', 's_th_t', c.thanks_title)
+      + fArea('الرسالة (سطر لكل فقرة)', 's_th_m', c.thanks_msg)
+      + fText('ملاحظة أسفل', 's_th_n', c.thanks_note)
+      + fText('نص زر العودة', 's_th_b', c.thanks_btn)
+      + '<label class="chk"><input type="checkbox" id="s_th_show" ' + ((c.thanks_btn_show === 0 || c.thanks_btn_show === false) ? '' : 'checked') + '> إظهار زر «العودة للمتجر»</label>');
     H += sec('صفحة «من نحن»', fArea('نص الصفحة', 's_about', c.about_text));
     H += sec('صفحة «اتصل بنا»', fText('نص تمهيدي', 's_ctext', c.contact_text)
       + '<div class="grid2">' + fText('الهاتف', 's_cphone', c.contact_phone) + fText('واتساب (مع رمز الدولة)', 's_cwa', c.contact_whatsapp) + '</div>'
@@ -661,6 +732,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     // تغيير كلمة المرور
     H += sec('تغيير كلمة المرور', '<label>كلمة المرور الجديدة</label><input type="password" id="np1" autocomplete="new-password">'
       + '<label>تأكيد كلمة المرور</label><input type="password" id="np2" autocomplete="new-password">'
+      + '<label class="chk"><input type="checkbox" id="pwShow"> إظهار كلمة المرور</label>'
       + '<div class="err-msg" id="pwErr"></div><button type="button" class="btn sm" id="pwBtn">تغيير كلمة المرور</button>');
     $('#adminBody').innerHTML = H;
     // الفئات
@@ -671,6 +743,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       editorCats.push({ id: 'c' + Date.now(), name: '', image: '' }); renderCats();
     });
     // تغيير كلمة المرور
+    if ($('#pwShow')) $('#pwShow').addEventListener('change', function () {
+      var t = this.checked ? 'text' : 'password'; $('#np1').type = t; $('#np2').type = t;
+    });
     $('#pwBtn').addEventListener('click', function () {
       var a = $('#np1').value, b = $('#np2').value; $('#pwErr').textContent = '';
       if (a.length < 6) { $('#pwErr').textContent = 'كلمة المرور ٦ أحرف على الأقل'; return; }
@@ -780,6 +855,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.order_guard_enabled = $('#s_og').checked?1:0; c.order_guard_phone = $('#s_og_phone').checked?1:0;
     c.order_guard_ip = $('#s_og_ip').checked?1:0; c.order_guard_hours = num('s_og_hours');
     c.order_guard_limit = Math.max(1, num('s_og_limit'));
+    c.thanks_title = val('s_th_t'); c.thanks_msg = $('#s_th_m').value; c.thanks_note = val('s_th_n'); c.thanks_btn = val('s_th_b');
+    c.thanks_btn_show = $('#s_th_show').checked ? 1 : 0;
     c.about_text = $('#s_about').value;
     c.contact_text = val('s_ctext'); c.contact_phone = val('s_cphone'); c.contact_whatsapp = val('s_cwa');
     c.contact_email = val('s_cmail'); c.contact_address = val('s_caddr');

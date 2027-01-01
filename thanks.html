@@ -29,13 +29,12 @@ p{color:#475569;font-size:16px;margin:4px 0}
 <body>
   <div class="card">
     <div class="ic">✅</div>
-    <h1>تم استلام طلبك بنجاح!</h1>
-    <p>شكراً لك، سنتصل بك قريباً لتأكيد الطلب.</p>
-    <p>الدفع عند الاستلام 🚚</p>
+    <h1 id="thTitle">تم استلام طلبك بنجاح!</h1>
+    <p id="thMsg">شكراً لك، سنتصل بك قريباً لتأكيد الطلب.<br>الدفع عند الاستلام 🚚</p>
     <div class="box"><div class="row"><span>المبلغ الإجمالي</span><b id="total">—</b></div></div>
     <span class="oid" id="oid"></span>
-    <p style="color:#64748b;font-size:14px;margin-top:20px">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
-    <a class="btn" href="index.html">⟵ العودة للمتجر</a>
+    <p id="thNote" style="color:#64748b;font-size:14px;margin-top:20px">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
+    <a class="btn" id="thBtn" href="index.html">⟵ العودة للمتجر</a>
   </div>
 <script>
 /* ============================================================
@@ -55,6 +54,13 @@ window.STORE_DEFAULT = {
   hero_title: "منتجاتنا أصلية و ذات جودة عالية",
   hero_sub: "تصفّح قائمة المنتجات الأكثر رواجاً",
   hero_btn: "افضل الفئات",
+
+  /* صفحة الشكر — قابلة للتعديل من اللوحة */
+  thanks_title: "تم استلام طلبك بنجاح!",
+  thanks_msg: "شكراً لك، سنتصل بك قريباً لتأكيد الطلب.\nالدفع عند الاستلام 🚚",
+  thanks_note: "يُرجى الاحتفاظ برقم الطلب للمتابعة.",
+  thanks_btn: "العودة للمتجر",
+  thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* الربط */
   SHEET_URL: "",
@@ -293,7 +299,20 @@ window.applyWhatsApp = function (S, info) {
   var tEl = document.getElementById('total'); if (tEl) tEl.textContent = Math.round(total) + ' ' + cur;
   var oEl = document.getElementById('oid'); if (oEl) oEl.textContent = id ? ('رقم الطلب: ' + id) : '';
 
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function applyThanks(S) {
+    var t = document.getElementById('thTitle'); if (t && S.thanks_title) t.textContent = S.thanks_title;
+    var m = document.getElementById('thMsg'); if (m && S.thanks_msg != null && S.thanks_msg !== '') m.innerHTML = esc(S.thanks_msg).replace(/\n/g, '<br>');
+    var n = document.getElementById('thNote'); if (n && S.thanks_note != null) n.textContent = S.thanks_note;
+    var bEl = document.getElementById('thBtn');
+    if (bEl) {
+      if (S.thanks_btn) bEl.textContent = '⟵ ' + S.thanks_btn;
+      bEl.style.display = (S.thanks_btn_show === 0 || S.thanks_btn_show === false) ? 'none' : '';
+    }
+  }
+
   function fire(S) {
+    applyThanks(S);
     if (window.applyWhatsApp) window.applyWhatsApp(S);
     var list = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
     if (!window.PixelKit || !list.length) return;
