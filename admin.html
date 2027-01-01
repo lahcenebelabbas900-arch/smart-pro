@@ -111,6 +111,24 @@ input[type=checkbox]{width:auto;transform:scale(1.3);margin-inline-end:7px;verti
     <input type="password" id="pass" placeholder="••••••••" autocomplete="current-password">
     <div class="err-msg" id="loginErr"></div>
     <button class="btn" id="loginBtn" style="width:100%;margin-top:14px">دخول</button>
+    <p style="text-align:center;margin-top:14px"><a id="forgotLink" href="#" style="color:#64748b;font-weight:700;font-size:13px;text-decoration:none">نسيت كلمة المرور؟</a></p>
+    <div id="resetBox" class="hidden" style="margin-top:8px;border-top:1px solid var(--line);padding-top:14px">
+      <label>أدخل بريدك لإرسال رابط الاسترجاع</label>
+      <input type="email" id="resetEmail" placeholder="you@example.com">
+      <div class="err-msg" id="resetErr"></div>
+      <button class="btn sec" id="resetBtn" style="width:100%;margin-top:10px">إرسال رابط الاسترجاع</button>
+    </div>
+  </div>
+
+  <div id="recoverView" class="login hidden">
+    <h1>🔑 تعيين كلمة مرور جديدة</h1>
+    <p>اكتب كلمة المرور الجديدة لحسابك</p>
+    <label>كلمة المرور الجديدة</label>
+    <input type="password" id="rec1" autocomplete="new-password" placeholder="••••••••">
+    <label>تأكيد كلمة المرور</label>
+    <input type="password" id="rec2" autocomplete="new-password" placeholder="••••••••">
+    <div class="err-msg" id="recErr"></div>
+    <button class="btn" id="recBtn" style="width:100%;margin-top:14px">حفظ كلمة المرور</button>
   </div>
 
   <div id="panelView" class="wrap hidden">
@@ -226,7 +244,7 @@ window.PRODUCTS_DEFAULT = [
   {
     id: "demo-1", sort: 1, active: true, category: "cat1",
     product_name: "أناقة لا تزول",
-    price: 2500, old_price: 3500,
+    price: 2500, old_price: 3500, rating: 5,
     images: ["1.webp", "2.webp", "3.webp"],
     long_desc: "معطف طويل كلاسيكي مع طقم شتوي راقٍ من أجود الخامات.\nالدفع عند الاستلام في جميع ولايات الوطن.",
     offers_enabled: 1,
@@ -241,7 +259,7 @@ window.PRODUCTS_DEFAULT = [
   {
     id: "demo-2", sort: 2, active: true, category: "cat2",
     product_name: "طقم شتوي راقٍ",
-    price: 3200, old_price: 4200,
+    price: 3200, old_price: 4200, rating: 4.5,
     images: ["3.webp", "2.webp"],
     long_desc: "طقم شتوي أنيق ودافئ بخامات عالية الجودة.\nالدفع عند الاستلام.",
     offers_enabled: 1,
@@ -251,6 +269,28 @@ window.PRODUCTS_DEFAULT = [
     ],
     variants_enabled: 1,
     variants: [{ name: "اللون", options: ["أسود", "رمادي", "بيج"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-3", sort: 3, active: true, category: "cat1",
+    product_name: "جاكيت أنيق للشتاء",
+    price: 2900, old_price: 3900, rating: 4,
+    images: ["2.webp", "1.webp"],
+    long_desc: "جاكيت عصري دافئ بقصّة مريحة.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [{ name: "قطعة واحدة", price: 2900, badge: "" }, { name: "قطعتان + خصم", price: 5200, badge: "توفير" }],
+    variants_enabled: 1,
+    variants: [{ name: "المقاس", options: ["M", "L", "XL"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-4", sort: 4, active: true, category: "cat2",
+    product_name: "معطف فاخر",
+    price: 4100, old_price: 5300, rating: 5,
+    images: ["1.webp", "3.webp"],
+    long_desc: "معطف فاخر بخامة ممتازة ولمسة راقية.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [{ name: "قطعة واحدة", price: 4100, badge: "" }],
+    variants_enabled: 1,
+    variants: [{ name: "اللون", options: ["أسود", "كحلي"], required: 1, multiple: 0 }]
   }
 ];
 
@@ -312,7 +352,49 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     });
   }
   $('#logoutBtn').addEventListener('click', function () { sb.auth.signOut().then(function () { location.reload(); }); });
-  sb.auth.getSession().then(function (res) { if (res.data && res.data.session) showPanel(); });
+
+  /* ─── نسيت كلمة المرور؟ (إرسال رابط) ─── */
+  var recovering = false;
+  $('#forgotLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    var box = $('#resetBox'); box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) { var em = $('#email').value.trim(); if (em) $('#resetEmail').value = em; $('#resetEmail').focus(); }
+  });
+  $('#resetBtn').addEventListener('click', function () {
+    var email = $('#resetEmail').value.trim(); $('#resetErr').textContent = '';
+    if (!email) { $('#resetErr').textContent = 'أدخل بريدك الإلكتروني'; return; }
+    var btn = $('#resetBtn'); btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+    var redir = location.origin + location.pathname;
+    sb.auth.resetPasswordForEmail(email, { redirectTo: redir }).then(function (res) {
+      btn.disabled = false; btn.textContent = 'إرسال رابط الاسترجاع';
+      if (res.error) { $('#resetErr').textContent = 'تعذّر الإرسال، تأكّد من البريد'; return; }
+      $('#resetBox').innerHTML = '<p style="color:#16a34a;font-weight:800;text-align:center">✅ أُرسل رابط الاسترجاع إلى بريدك. افتحه من نفس الجهاز لتعيين كلمة مرور جديدة.</p>';
+    });
+  });
+
+  /* ─── وضع الاسترجاع: عند العودة من رابط البريد ─── */
+  sb.auth.onAuthStateChange(function (event) {
+    if (event === 'PASSWORD_RECOVERY') { recovering = true; showRecover(); }
+  });
+  function showRecover() {
+    $('#loginView').classList.add('hidden'); $('#panelView').classList.add('hidden');
+    $('#recoverView').classList.remove('hidden');
+    $('#recBtn').onclick = function () {
+      var a = $('#rec1').value, b = $('#rec2').value; $('#recErr').textContent = '';
+      if (!a || a.length < 6) { $('#recErr').textContent = 'كلمة المرور 6 أحرف على الأقل'; return; }
+      if (a !== b) { $('#recErr').textContent = 'كلمتا المرور غير متطابقتين'; return; }
+      var btn = $('#recBtn'); btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
+      sb.auth.updateUser({ password: a }).then(function (res) {
+        btn.disabled = false; btn.textContent = 'حفظ كلمة المرور';
+        if (res.error) { $('#recErr').textContent = 'تعذّر الحفظ، حاول مجدداً'; return; }
+        recovering = false;
+        $('#recoverView').innerHTML = '<h1>✅ تم</h1><p>تم تحديث كلمة المرور. سيتم فتح اللوحة...</p>';
+        setTimeout(showPanel, 1200);
+      });
+    };
+  }
+
+  sb.auth.getSession().then(function (res) { if (res.data && res.data.session && !recovering) showPanel(); });
 
   /* ─── التبويبات ─── */
   function showPanel() {
@@ -393,7 +475,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
 
   function editProduct(id) {
     var p = id ? products.filter(function (x) { return x.id === id; })[0] : null;
-    var d = (p && p.data) || { product_name:'', price:0, old_price:0, images:[], long_desc:'',
+    var d = (p && p.data) || { product_name:'', price:0, old_price:0, rating:5, images:[], long_desc:'',
       offers_enabled:1, offers:[], variants_enabled:0, variants:[] };
     var active = p ? p.active : true;
     var sort = p ? (p.sort || 0) : (products.length + 1);
@@ -405,6 +487,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     h += '<div class="card" open><div class="body">'
       + fText('اسم المنتج', 'p_name', d.product_name)
       + '<div class="grid2">' + fNum('السعر', 'p_price', d.price) + fNum('السعر قبل التخفيض', 'p_old', d.old_price) + '</div>'
+      + '<div class="grid2">' + fNum('التقييم (نجوم 0-5)', 'p_rating', (d.rating==null?5:d.rating)) + '<div></div></div>'
       + '<label>صور المنتج</label><div id="prodImgs" class="img-grid"></div>'
       + '<input type="file" id="p_img_file" accept="image/*" multiple>'
       + '<p class="muted">اختر صورة أو أكثر من جهازك (تُضغط تلقائياً). الصورة الأولى هي الرئيسية.</p>'
@@ -472,6 +555,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
   function saveProduct(id) {
     var data = {
       product_name: val('p_name'), price: num('p_price'), old_price: num('p_old'),
+      rating: num('p_rating'),
       images: editorImages.slice(),
       category: val('p_cat'),
       long_desc: $('#p_desc').value,

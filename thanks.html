@@ -136,7 +136,7 @@ window.PRODUCTS_DEFAULT = [
   {
     id: "demo-1", sort: 1, active: true, category: "cat1",
     product_name: "أناقة لا تزول",
-    price: 2500, old_price: 3500,
+    price: 2500, old_price: 3500, rating: 5,
     images: ["1.webp", "2.webp", "3.webp"],
     long_desc: "معطف طويل كلاسيكي مع طقم شتوي راقٍ من أجود الخامات.\nالدفع عند الاستلام في جميع ولايات الوطن.",
     offers_enabled: 1,
@@ -151,7 +151,7 @@ window.PRODUCTS_DEFAULT = [
   {
     id: "demo-2", sort: 2, active: true, category: "cat2",
     product_name: "طقم شتوي راقٍ",
-    price: 3200, old_price: 4200,
+    price: 3200, old_price: 4200, rating: 4.5,
     images: ["3.webp", "2.webp"],
     long_desc: "طقم شتوي أنيق ودافئ بخامات عالية الجودة.\nالدفع عند الاستلام.",
     offers_enabled: 1,
@@ -161,6 +161,28 @@ window.PRODUCTS_DEFAULT = [
     ],
     variants_enabled: 1,
     variants: [{ name: "اللون", options: ["أسود", "رمادي", "بيج"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-3", sort: 3, active: true, category: "cat1",
+    product_name: "جاكيت أنيق للشتاء",
+    price: 2900, old_price: 3900, rating: 4,
+    images: ["2.webp", "1.webp"],
+    long_desc: "جاكيت عصري دافئ بقصّة مريحة.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [{ name: "قطعة واحدة", price: 2900, badge: "" }, { name: "قطعتان + خصم", price: 5200, badge: "توفير" }],
+    variants_enabled: 1,
+    variants: [{ name: "المقاس", options: ["M", "L", "XL"], required: 1, multiple: 0 }]
+  },
+  {
+    id: "demo-4", sort: 4, active: true, category: "cat2",
+    product_name: "معطف فاخر",
+    price: 4100, old_price: 5300, rating: 5,
+    images: ["1.webp", "3.webp"],
+    long_desc: "معطف فاخر بخامة ممتازة ولمسة راقية.\nالدفع عند الاستلام.",
+    offers_enabled: 1,
+    offers: [{ name: "قطعة واحدة", price: 4100, badge: "" }],
+    variants_enabled: 1,
+    variants: [{ name: "اللون", options: ["أسود", "كحلي"], required: 1, multiple: 0 }]
   }
 ];
 
