@@ -60,11 +60,14 @@ img{max-width:100%;display:block}
   color:var(--mut);font-size:12.5px}
 
 /* ─── زرّ واتساب العائم ─── */
-.wa-float{position:fixed;bottom:20px;left:18px;z-index:950;width:58px;height:58px;border-radius:50%;
-  background:#25d366;display:flex;align-items:center;justify-content:center;text-decoration:none;
-  box-shadow:0 6px 20px rgba(37,211,102,.45);transition:transform .15s}
+.wa-float{position:fixed;bottom:20px;left:18px;z-index:950;direction:ltr;
+  display:flex;align-items:center;gap:9px;text-decoration:none;transition:transform .15s}
 .wa-float:active{transform:scale(.93)}
+.wa-icon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:#25d366;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(37,211,102,.45)}
 .wa-float svg{width:34px;height:34px;fill:#fff}
+.wa-label{background:#fff;color:#111827;font-weight:800;font-size:14px;padding:9px 16px;border-radius:30px;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);white-space:nowrap}
 .wa-float.raised{bottom:calc(92px + env(safe-area-inset-bottom))}
 
 /* ─── صفحات من نحن / اتصل بنا ─── */
@@ -537,12 +540,20 @@ window.applyWhatsApp = function (S, info) {
   }
   var href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
 
+  // نص بجانب الزر: من إعدادات اللوحة أو من window.WA_LABEL في config.js. فارغ = لا يظهر.
+  var label = (S.whatsapp_label != null && String(S.whatsapp_label).trim() !== '')
+    ? String(S.whatsapp_label).trim()
+    : (window.WA_LABEL ? String(window.WA_LABEL).trim() : '');
+  function escWa(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var svg = '<span class="wa-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.003 3C9.38 3 4 8.38 4 15c0 2.1.55 4.08 1.6 5.86L4 29l8.33-1.56A11.9 11.9 0 0016 27c6.62 0 12-5.38 12-12S22.62 3 16.003 3zm0 21.8c-1.78 0-3.52-.48-5.03-1.38l-.36-.21-4.95.93.94-4.83-.23-.37A9.77 9.77 0 016.2 15c0-5.4 4.4-9.8 9.8-9.8 2.62 0 5.08 1.02 6.93 2.87A9.73 9.73 0 0125.8 15c0 5.4-4.4 9.8-9.8 9.8zm5.6-7.35c-.3-.15-1.8-.9-2.08-1-.28-.1-.48-.15-.68.15s-.78.98-.95 1.18c-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.8-1.67-2.1-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.5l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.08 2.9 1.23 3.1.15.2 2.12 3.23 5.13 4.53.72.3 1.27.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.8-.73 2.05-1.44.25-.7.25-1.3.18-1.44-.07-.13-.27-.2-.57-.35z"/></svg></span>';
+
   var a = document.createElement('a');
   a.id = 'waBtn';
-  a.className = 'wa-float' + (document.getElementById('stickyBar') ? ' raised' : '');
+  a.className = 'wa-float' + (label ? ' has-label' : '') + (document.getElementById('stickyBar') ? ' raised' : '');
   a.href = href; a.target = '_blank'; a.rel = 'noopener';
   a.setAttribute('aria-label', 'تواصل عبر واتساب');
-  a.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.003 3C9.38 3 4 8.38 4 15c0 2.1.55 4.08 1.6 5.86L4 29l8.33-1.56A11.9 11.9 0 0016 27c6.62 0 12-5.38 12-12S22.62 3 16.003 3zm0 21.8c-1.78 0-3.52-.48-5.03-1.38l-.36-.21-4.95.93.94-4.83-.23-.37A9.77 9.77 0 016.2 15c0-5.4 4.4-9.8 9.8-9.8 2.62 0 5.08 1.02 6.93 2.87A9.73 9.73 0 0125.8 15c0 5.4-4.4 9.8-9.8 9.8zm5.6-7.35c-.3-.15-1.8-.9-2.08-1-.28-.1-.48-.15-.68.15s-.78.98-.95 1.18c-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.8-1.67-2.1-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.5l-.58-.01c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5 0 1.47 1.08 2.9 1.23 3.1.15.2 2.12 3.23 5.13 4.53.72.3 1.27.48 1.7.62.72.23 1.37.2 1.88.12.57-.08 1.8-.73 2.05-1.44.25-.7.25-1.3.18-1.44-.07-.13-.27-.2-.57-.35z"/></svg>';
+  a.innerHTML = svg + (label ? '<span class="wa-label">' + escWa(label) + '</span>' : '');
   document.body.appendChild(a);
 };
 
