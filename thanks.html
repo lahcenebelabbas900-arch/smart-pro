@@ -24,6 +24,15 @@ p{color:#475569;font-size:16px;margin:4px 0}
 .box .row b{color:#dc2626;direction:ltr}
 .oid{display:inline-block;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-weight:800;padding:7px 16px;border-radius:20px;font-size:14px;margin-top:6px}
 .btn{display:inline-block;margin-top:22px;background:#22c55e;color:#fff;text-decoration:none;font-weight:900;font-size:16px;padding:14px 30px;border-radius:13px;box-shadow:0 8px 20px rgba(22,163,74,.28)}
+.invoice{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:6px 16px;margin:22px 0;text-align:right}
+.inv-title{font-weight:900;font-size:16px;text-align:center;padding:10px 0 6px;color:#0f172a}
+.inv-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 2px;border-bottom:1px dashed #e2e8f0;font-size:14.5px}
+.inv-row:last-child{border-bottom:none}
+.inv-row span{color:#64748b;font-weight:700;flex:0 0 auto}
+.inv-row b{color:#0f172a;font-weight:800;text-align:left}
+.inv-row.total{border-top:2px solid #e2e8f0;margin-top:4px;padding-top:12px;font-size:18px}
+.inv-row.total span{color:#0f172a;font-weight:900}
+.inv-row.total b{color:#dc2626;direction:ltr;font-weight:900}
 </style>
 </head>
 <body>
@@ -31,7 +40,8 @@ p{color:#475569;font-size:16px;margin:4px 0}
     <div class="ic">✅</div>
     <h1 id="thTitle">تم استلام طلبك بنجاح!</h1>
     <p id="thMsg">شكراً لك، سنتصل بك قريباً لتأكيد الطلب.<br>الدفع عند الاستلام 🚚</p>
-    <div class="box"><div class="row"><span>المبلغ الإجمالي</span><b id="total">—</b></div></div>
+    <div class="box" id="totalBox"><div class="row"><span>المبلغ الإجمالي</span><b id="total">—</b></div></div>
+    <div class="invoice" id="invoice"></div>
     <span class="oid" id="oid"></span>
     <p id="thNote" style="color:#64748b;font-size:14px;margin-top:20px">يُرجى الاحتفاظ برقم الطلب للمتابعة.</p>
     <a class="btn" id="thBtn" href="index.html">⟵ العودة للمتجر</a>
@@ -61,6 +71,7 @@ window.STORE_DEFAULT = {
   thanks_note: "يُرجى الاحتفاظ برقم الطلب للمتابعة.",
   thanks_btn: "العودة للمتجر",
   thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
+  invoice_show: 1,      // إظهار فاتورة الطلب في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* الربط */
   SHEET_URL: "",
@@ -299,6 +310,33 @@ window.applyWhatsApp = function (S, info) {
   var tEl = document.getElementById('total'); if (tEl) tEl.textContent = Math.round(total) + ' ' + cur;
   var oEl = document.getElementById('oid'); if (oEl) oEl.textContent = id ? ('رقم الطلب: ' + id) : '';
 
+  function escI(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function mny(n){ return Math.round(n||0) + ' ' + cur; }
+  function renderInvoice(show){
+    var box = document.getElementById('invoice'); if (!box) return;
+    var o = null; try { o = JSON.parse(sessionStorage.getItem('lp_last_order')); } catch(e){}
+    if (!o || show === 0 || show === false) { box.style.display = 'none'; return; }  // مخفية إن عُطّلت أو لا طلب
+    box.style.display = '';
+    var tb = document.getElementById('totalBox'); if (tb) tb.style.display = 'none';  // المجموع داخل الفاتورة
+    function row(l, v, cls){ return (v === 0 || v) ? ('<div class="inv-row' + (cls?' '+cls:'') + '"><span>' + l + '</span><b>' + escI(v) + '</b></div>') : ''; }
+    var h = '';
+    h += row('المنتج', o.product);
+    h += row('الاسم', o.name);
+    h += row('الهاتف', o.phone);
+    h += row('الولاية', o.wilaya);
+    h += row('البلدية', o.baladia);
+    if (o.delivery_type) h += row('نوع التوصيل', o.delivery_type);
+    if (o.office) h += row('مكتب التوصيل', o.office);
+    if (o.address) h += row('العنوان', o.address);
+    if (o.offer_name && o.offer_name !== 'عرض عادي') h += row('العرض', o.offer_name);
+    if (o.variants) h += row('الخيارات', o.variants);
+    h += row('الكمية', o.qty);
+    if (o.unit_price) h += row('سعر الوحدة', mny(o.unit_price));
+    h += row('التوصيل', (o.delivery_cost > 0 ? mny(o.delivery_cost) : 'مجاني'));
+    h += row('المجموع', mny(o.total), 'total');
+    box.innerHTML = '<div class="inv-title">🧾 تفاصيل الطلب</div>' + h;
+  }
+
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function applyThanks(S) {
     var t = document.getElementById('thTitle'); if (t && S.thanks_title) t.textContent = S.thanks_title;
@@ -309,6 +347,7 @@ window.applyWhatsApp = function (S, info) {
       if (S.thanks_btn) bEl.textContent = '⟵ ' + S.thanks_btn;
       bEl.style.display = (S.thanks_btn_show === 0 || S.thanks_btn_show === false) ? 'none' : '';
     }
+    renderInvoice(S.invoice_show);
   }
 
   function fire(S) {

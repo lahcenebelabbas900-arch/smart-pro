@@ -38,10 +38,15 @@ function doPost(e) {
         "العنوان","الكمية","العرض","المتغيّرات","سعر الوحدة","نوع التوصيل","سعر التوصيل",
         "الإجمالي","المصدر","الحالة"
       ]);
-      sheet.getRange("E:E").setNumberFormat("@"); // الهاتف كنص
     }
+    sheet.getRange("E:E").setNumberFormat("@"); // عمود الهاتف كنص دائماً (حتى لا يسقط الصفر الأول)
+
+    // فرض الهاتف كنص: نحافظ على الصفر الأول
+    var phone = (data.phone == null) ? "" : String(data.phone);
+    if (phone && phone.charAt(0) !== "'") phone = "'" + phone;
+
     sheet.appendRow([
-      data.id, data.created_at, data.product, data.name, data.phone, data.wilaya,
+      data.id, data.created_at, data.product, data.name, phone, data.wilaya,
       data.baladia, data.office, data.address, data.qty, data.offer_name, data.variants,
       data.unit_price, data.delivery_type, data.delivery_cost, data.total, data.source, data.status
     ]);

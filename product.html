@@ -342,6 +342,7 @@ window.STORE_DEFAULT = {
   thanks_note: "يُرجى الاحتفاظ برقم الطلب للمتابعة.",
   thanks_btn: "العودة للمتجر",
   thanks_btn_show: 1,   // إظهار زر العودة للمتجر في صفحة الشكر (1 إظهار / 0 إخفاء)
+  invoice_show: 1,      // إظهار فاتورة الطلب في صفحة الشكر (1 إظهار / 0 إخفاء)
 
   /* الربط */
   SHEET_URL: "",
@@ -924,6 +925,7 @@ window.startLanding = function () {
     function go(){
       // منع إرسال السلة المتروكة بعد طلب حقيقي
       orderSent=true; if(abandonTimer) clearTimeout(abandonTimer);
+      try { sessionStorage.setItem('lp_last_order', JSON.stringify(order)); } catch(e){}  // فاتورة لصفحة الشكر
       if (window.trackEvent) window.trackEvent('sale', C.id);   // عملية بيع
       fb('AddToCart'); fb('InitiateCheckout');
       location.href = 'thanks.html?id='+encodeURIComponent(oid)+'&total='+encodeURIComponent(state._tot)+'&cur='+encodeURIComponent(cur);
