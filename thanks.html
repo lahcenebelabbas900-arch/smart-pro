@@ -86,6 +86,8 @@ window.STORE_DEFAULT = {
   SHEET_SECRET: "",
   FB_PIXEL_ID: "",          // (قديم) يُستعمل إن كانت قائمة pixels فارغة
   pixels: [],               // عدّة بيكسلات: [{type:"facebook",id:"..."},{type:"tiktok",id:"..."}]
+  lang_show: 1,             // إظهار علمَي الترجمة في الموقع (الصفحات العامة)
+  lang_show_product: 1,     // إظهار علمَي الترجمة في صفحات المنتجات
 
   /* الحقول */
   fields: {
@@ -234,6 +236,21 @@ window.PRODUCTS_DEFAULT = [
   // أمان مزدوج: لا تعمل أبداً على صفحة ممنوعة من الترجمة (اللوحة)
   if (document.documentElement.getAttribute('translate') === 'no') return;
 
+  // ── تحكّم بإظهار/إخفاء علمَي الترجمة (من لوحة التحكم) ──
+  // صفحة المنتج: تُكتشف من وجود معرض الصور .lp-imgs#gallery
+  function isProductPage() { return !!document.getElementById('gallery') || !!document.querySelector('.lp-imgs'); }
+  window.LangFlags = window.LangFlags || {
+    _box: null, _settings: null,
+    _on: function (v) { return v !== 0 && v !== false && v !== '0'; },
+    setSettings: function (s) { if (s) { this._settings = s; this._apply(); } },
+    _apply: function () {
+      if (!this._box) return;
+      var s = this._settings || (window.STORE_DEFAULT || {});
+      var show = isProductPage() ? this._on(s.lang_show_product) : this._on(s.lang_show);
+      this._box.style.display = show ? '' : 'none';
+    }
+  };
+
   var FR = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#2b4fa3"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#e8453c"/></svg>';
   var DZ = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#1a8f4a"/><rect x="15" width="15" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.6" fill="#d21f2b"/><circle cx="16.7" cy="10" r="4.5" fill="#fff"/><path d="M15.3 10l4.4-1.45-2.72 3.75V7.7l2.72 3.75z" fill="#d21f2b"/></svg>';
 
@@ -312,6 +329,7 @@ window.PRODUCTS_DEFAULT = [
     var header = document.querySelector('.site-header');
     if (header) { header.appendChild(box); } else { box.classList.add('fixed'); document.body.appendChild(box); }
     mark(box);
+    window.LangFlags._box = box; window.LangFlags._apply();
     box.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.lang-b') : null; if (!b) return;
       var l = b.getAttribute('data-l') === 'fr' ? 'fr' : 'ar';
@@ -336,7 +354,7 @@ window.PRODUCTS_DEFAULT = [
 window.PixelKit = (function () {
   var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0, inited = false;
 
-  function loadFB(ids) {
+  function loadFB(ids, pv) {
     if (!ids.length) return;
     if (!window.fbq) {
       !function (f, b, e, v, n, t, s) {
@@ -346,7 +364,7 @@ window.PixelKit = (function () {
       }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     }
     ids.forEach(function (id) { try { fbq('init', id); } catch (e) {} });
-    try { fbq('track', 'PageView'); } catch (e) {}
+    try { pv ? fbq('track', 'PageView', fbLoad(pv)) : fbq('track', 'PageView'); } catch (e) {}
     fbReady = true;
   }
 
@@ -389,7 +407,7 @@ window.PixelKit = (function () {
   }
 
   return {
-    init: function (pixels) {
+    init: function (pixels, pageData) {
       if (inited) return; inited = true;   // مرّة واحدة فقط لكل صفحة (لا تكرار PageView)
       var fb = [], tt = [];
       (pixels || []).forEach(function (p) {
@@ -397,7 +415,7 @@ window.PixelKit = (function () {
         if ((p.type || 'facebook') === 'tiktok') tt.push(id); else fb.push(id);
       });
       fbCount = fb.length; ttCount = tt.length;
-      loadFB(fb); loadTT(tt);
+      loadFB(fb, pageData); loadTT(tt);   // pageData: قيمة+محتوى لحدث PageView (صفحة المنتج)
     },
     hasAny: function () { return fbCount > 0 || ttCount > 0; },
     track: function (ev, data) {
@@ -502,10 +520,12 @@ window.applyWhatsApp = function (S, info) {
     if (!window.PixelKit || !list.length) return;
     window.PixelKit.init(list);
     var o = null; try { o = JSON.parse(sessionStorage.getItem('lp_last_order')); } catch (e) {}
-    var pd = { value: total, currency: 'DZD' };
+    // القيمة: السعر المخصّص للبكسل إن وُضع، وإلا المجموع الفعلي للطلب
+    var pxv = (o && parseFloat(o.pixel_value) > 0) ? parseFloat(o.pixel_value) : total;
+    var pd = { value: pxv, currency: 'DZD' };
     if (o) { if (o.product_id) pd.id = o.product_id; if (o.product) pd.name = o.product; if (o.qty) pd.qty = o.qty; }
     window.PixelKit.track('Purchase', pd);
-    window.PixelKit.track('CompleteRegistration');
+    window.PixelKit.track('CompleteRegistration', pd);
   }
 
   var U = (window.SUPABASE_URL || '').replace(/\/+$/, ''), K = window.SUPABASE_ANON_KEY || '';
