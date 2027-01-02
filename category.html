@@ -609,6 +609,86 @@ window.PRODUCTS_DEFAULT = [
 
 </script>
 <script>
+/* ============================================================
+   PixelKit — دعم عدّة بيكسلات (فيسبوك + تيك توك) معاً
+   pixels = [{type:'facebook', id:'...'}, {type:'tiktok', id:'...'}, ...]
+   ============================================================ */
+window.PixelKit = (function () {
+  var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0, inited = false;
+
+  function loadFB(ids) {
+    if (!ids.length) return;
+    if (!window.fbq) {
+      !function (f, b, e, v, n, t, s) {
+        if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
+        if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s)
+      }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    }
+    ids.forEach(function (id) { try { fbq('init', id); } catch (e) {} });
+    try { fbq('track', 'PageView'); } catch (e) {}
+    fbReady = true;
+  }
+
+  function loadTT(ids) {
+    if (!ids.length) return;
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || [];
+      ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+      ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } };
+      for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+      ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e };
+      ttq.load = function (e, n) { var r = "https://analytics.tiktok.com/i18n/pixel/events.js"; ttq._i = ttq._i || {}, ttq._i[e] = [], ttq._i[e]._u = r, ttq._t = ttq._t || {}, ttq._t[e] = +new Date, ttq._o = ttq._o || {}, ttq._o[e] = n || {}; var o = d.createElement("script"); o.type = "text/javascript", o.async = !0, o.src = r + "?sdkid=" + e + "&lib=" + t; var a = d.getElementsByTagName("script")[0]; a.parentNode.insertBefore(o, a) };
+    }(window, document, 'ttq');
+    ids.forEach(function (id) { try { ttq.load(id); } catch (e) {} });
+    try { ttq.page(); } catch (e) {}
+    ttReady = true;
+  }
+
+  // ربط أسماء أحداث تيك توك
+  function ttName(ev) {
+    return { ViewContent: 'ViewContent', Lead: 'Contact', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout',
+             Purchase: 'CompletePayment', CompleteRegistration: 'CompleteRegistration' }[ev] || null;
+  }
+  // data موحّد: {value,id,name,qty,currency} → حمولة فيسبوك/تيك توك بأسمائها الصحيحة
+  function fbLoad(d) {
+    var o = {}; if (!d) return o;
+    if (d.value != null) { o.value = d.value; o.currency = d.currency || 'DZD'; }
+    if (d.id) { o.content_ids = [String(d.id)]; o.content_type = 'product'; }
+    if (d.name) o.content_name = d.name;
+    if (d.qty) o.num_items = d.qty;
+    return o;
+  }
+  function ttLoad(d) {
+    var o = {}; if (!d) return o;
+    if (d.value != null) { o.value = d.value; o.currency = d.currency || 'DZD'; }
+    if (d.id) { o.content_id = String(d.id); o.content_type = 'product'; }
+    if (d.name) o.content_name = d.name;
+    if (d.qty) o.quantity = d.qty;
+    return o;
+  }
+
+  return {
+    init: function (pixels) {
+      if (inited) return; inited = true;   // مرّة واحدة فقط لكل صفحة (لا تكرار PageView)
+      var fb = [], tt = [];
+      (pixels || []).forEach(function (p) {
+        var id = String((p && p.id) || '').trim(); if (!id) return;
+        if ((p.type || 'facebook') === 'tiktok') tt.push(id); else fb.push(id);
+      });
+      fbCount = fb.length; ttCount = tt.length;
+      loadFB(fb); loadTT(tt);
+    },
+    hasAny: function () { return fbCount > 0 || ttCount > 0; },
+    track: function (ev, data) {
+      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev); } catch (e) {} }
+      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn); } catch (e) {} } }
+    }
+  };
+})();
+
+</script>
+<script>
 /* الشريط العلوي: يعرض الشعار (أو اسم المتجر) + يبرز الرابط الحالي */
 window.applyHeader = function (S) {
   S = S || {};
@@ -780,6 +860,8 @@ window.renderCategory = function (store, products, catId) {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var stars = window.starsHTML || function () { return ''; };
 
+  var _px = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
+  if (window.PixelKit && _px.length) window.PixelKit.init(_px);
   if (window.applyHeader) window.applyHeader(S);
   if (window.applyWhatsApp) window.applyWhatsApp(S);
   if (window.renderFooter) window.renderFooter(S);

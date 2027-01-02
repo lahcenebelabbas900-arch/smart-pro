@@ -569,7 +569,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     h += '<div class="card" open><div class="body">'
       + fText('اسم المنتج', 'p_name', d.product_name)
       + '<div class="grid2">' + fNum('السعر', 'p_price', d.price) + fNum('السعر قبل التخفيض', 'p_old', d.old_price) + '</div>'
-      + '<div class="grid2">' + fNum('التقييم (نجوم 0-5)', 'p_rating', (d.rating==null?5:d.rating)) + '<div></div></div>'
+      + '<div class="grid2">' + fNum('التقييم (نجوم 0-5)', 'p_rating', (d.rating==null?5:d.rating)) + fNum('قيمة البكسل (اختياري)', 'p_pxval', (d.pixel_value||'')) + '</div>'
+      + '<p class="muted">قيمة البكسل: تُرسَل للأحداث (ViewContent…). اتركها فارغة فيُرسَل سعر البيع الحالي (المخفّض عند وجود تخفيض).</p>'
       + '<label>صور المنتج</label><div id="prodImgs" class="img-grid"></div>'
       + '<input type="file" id="p_img_file" accept="image/*" multiple>'
       + '<p class="muted">اختر صورة أو أكثر من جهازك (تُضغط تلقائياً). الصورة الأولى هي الرئيسية.</p>'
@@ -639,6 +640,7 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     var data = {
       product_name: val('p_name'), price: num('p_price'), old_price: num('p_old'),
       rating: num('p_rating'),
+      pixel_value: val('p_pxval').trim(),
       images: editorImages.slice(),
       category: val('p_cat'),
       similar_enabled: $('#p_similar').checked ? 1 : 0,

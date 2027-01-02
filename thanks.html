@@ -334,7 +334,7 @@ window.PRODUCTS_DEFAULT = [
    pixels = [{type:'facebook', id:'...'}, {type:'tiktok', id:'...'}, ...]
    ============================================================ */
 window.PixelKit = (function () {
-  var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0;
+  var fbReady = false, ttReady = false, fbCount = 0, ttCount = 0, inited = false;
 
   function loadFB(ids) {
     if (!ids.length) return;
@@ -367,12 +367,30 @@ window.PixelKit = (function () {
 
   // ربط أسماء أحداث تيك توك
   function ttName(ev) {
-    return { Lead: 'Contact', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout',
+    return { ViewContent: 'ViewContent', Lead: 'Contact', AddToCart: 'AddToCart', InitiateCheckout: 'InitiateCheckout',
              Purchase: 'CompletePayment', CompleteRegistration: 'CompleteRegistration' }[ev] || null;
+  }
+  // data موحّد: {value,id,name,qty,currency} → حمولة فيسبوك/تيك توك بأسمائها الصحيحة
+  function fbLoad(d) {
+    var o = {}; if (!d) return o;
+    if (d.value != null) { o.value = d.value; o.currency = d.currency || 'DZD'; }
+    if (d.id) { o.content_ids = [String(d.id)]; o.content_type = 'product'; }
+    if (d.name) o.content_name = d.name;
+    if (d.qty) o.num_items = d.qty;
+    return o;
+  }
+  function ttLoad(d) {
+    var o = {}; if (!d) return o;
+    if (d.value != null) { o.value = d.value; o.currency = d.currency || 'DZD'; }
+    if (d.id) { o.content_id = String(d.id); o.content_type = 'product'; }
+    if (d.name) o.content_name = d.name;
+    if (d.qty) o.quantity = d.qty;
+    return o;
   }
 
   return {
     init: function (pixels) {
+      if (inited) return; inited = true;   // مرّة واحدة فقط لكل صفحة (لا تكرار PageView)
       var fb = [], tt = [];
       (pixels || []).forEach(function (p) {
         var id = String((p && p.id) || '').trim(); if (!id) return;
@@ -383,8 +401,8 @@ window.PixelKit = (function () {
     },
     hasAny: function () { return fbCount > 0 || ttCount > 0; },
     track: function (ev, data) {
-      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, data) : fbq('track', ev); } catch (e) {} }
-      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, data) : ttq.track(tn); } catch (e) {} } }
+      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev); } catch (e) {} }
+      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn); } catch (e) {} } }
     }
   };
 })();
@@ -483,7 +501,10 @@ window.applyWhatsApp = function (S, info) {
     var list = (S.pixels && S.pixels.length) ? S.pixels : (S.FB_PIXEL_ID ? [{ type: 'facebook', id: S.FB_PIXEL_ID }] : []);
     if (!window.PixelKit || !list.length) return;
     window.PixelKit.init(list);
-    window.PixelKit.track('Purchase', { value: total, currency: 'DZD' });
+    var o = null; try { o = JSON.parse(sessionStorage.getItem('lp_last_order')); } catch (e) {}
+    var pd = { value: total, currency: 'DZD' };
+    if (o) { if (o.product_id) pd.id = o.product_id; if (o.product) pd.name = o.product; if (o.qty) pd.qty = o.qty; }
+    window.PixelKit.track('Purchase', pd);
     window.PixelKit.track('CompleteRegistration');
   }
 
