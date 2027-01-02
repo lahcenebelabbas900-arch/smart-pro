@@ -700,9 +700,16 @@ window.PixelKit = (function () {
       loadFB(fb, pageData); loadTT(tt);   // pageData: قيمة+محتوى لحدث PageView (صفحة المنتج)
     },
     hasAny: function () { return fbCount > 0 || ttCount > 0; },
-    track: function (ev, data) {
-      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev); } catch (e) {} }
-      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn); } catch (e) {} } }
+    track: function (ev, data, eventID) {
+      // eventID: معرّف موحّد لإزالة التكرار في Meta (نفس الحدث بنفس المعرّف لا يُحتسب مرّتين)
+      var fbOpt = eventID ? { eventID: String(eventID) } : undefined;
+      var ttOpt = eventID ? { event_id: String(eventID) } : undefined;
+      if (fbReady && typeof fbq !== 'undefined') {
+        try { fbOpt ? fbq('track', ev, fbLoad(data), fbOpt) : (data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev)); } catch (e) {}
+      }
+      if (ttReady && typeof ttq !== 'undefined') {
+        var tn = ttName(ev); if (tn) { try { ttOpt ? ttq.track(tn, ttLoad(data), ttOpt) : (data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn)); } catch (e) {} }
+      }
     }
   };
 })();

@@ -418,9 +418,16 @@ window.PixelKit = (function () {
       loadFB(fb, pageData); loadTT(tt);   // pageData: قيمة+محتوى لحدث PageView (صفحة المنتج)
     },
     hasAny: function () { return fbCount > 0 || ttCount > 0; },
-    track: function (ev, data) {
-      if (fbReady && typeof fbq !== 'undefined') { try { data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev); } catch (e) {} }
-      if (ttReady && typeof ttq !== 'undefined') { var tn = ttName(ev); if (tn) { try { data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn); } catch (e) {} } }
+    track: function (ev, data, eventID) {
+      // eventID: معرّف موحّد لإزالة التكرار في Meta (نفس الحدث بنفس المعرّف لا يُحتسب مرّتين)
+      var fbOpt = eventID ? { eventID: String(eventID) } : undefined;
+      var ttOpt = eventID ? { event_id: String(eventID) } : undefined;
+      if (fbReady && typeof fbq !== 'undefined') {
+        try { fbOpt ? fbq('track', ev, fbLoad(data), fbOpt) : (data ? fbq('track', ev, fbLoad(data)) : fbq('track', ev)); } catch (e) {}
+      }
+      if (ttReady && typeof ttq !== 'undefined') {
+        var tn = ttName(ev); if (tn) { try { ttOpt ? ttq.track(tn, ttLoad(data), ttOpt) : (data ? ttq.track(tn, ttLoad(data)) : ttq.track(tn)); } catch (e) {} }
+      }
     }
   };
 })();
@@ -524,8 +531,15 @@ window.applyWhatsApp = function (S, info) {
     var pxv = (o && parseFloat(o.pixel_value) > 0) ? parseFloat(o.pixel_value) : total;
     var pd = { value: pxv, currency: 'DZD' };
     if (o) { if (o.product_id) pd.id = o.product_id; if (o.product) pd.name = o.product; if (o.qty) pd.qty = o.qty; }
-    window.PixelKit.track('Purchase', pd);
-    window.PixelKit.track('CompleteRegistration', pd);
+    // منع احتساب المبيعة مرّتين: معرّف الطلب + حارس محلّي ضدّ إعادة التحميل
+    var oid = id || (o && o.id) || '';
+    var fkey = 'lp_purchased_' + oid, fired = false;
+    try { fired = !!oid && localStorage.getItem(fkey) === '1'; } catch (e) {}
+    if (!fired) {
+      window.PixelKit.track('Purchase', pd, oid || undefined);
+      window.PixelKit.track('CompleteRegistration', pd, oid ? (oid + '_cr') : undefined);
+      try { if (oid) localStorage.setItem(fkey, '1'); } catch (e) {}
+    }
   }
 
   var U = (window.SUPABASE_URL || '').replace(/\/+$/, ''), K = window.SUPABASE_ANON_KEY || '';
