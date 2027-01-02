@@ -193,6 +193,8 @@ window.STORE_DEFAULT = {
   SHEET_SECRET: "",
   FB_PIXEL_ID: "",          // (قديم) يُستعمل إن كانت قائمة pixels فارغة
   pixels: [],               // عدّة بيكسلات: [{type:"facebook",id:"..."},{type:"tiktok",id:"..."}]
+  lang_show: 1,             // إظهار علمَي الترجمة في الموقع (الصفحات العامة)
+  lang_show_product: 1,     // إظهار علمَي الترجمة في صفحات المنتجات
 
   /* الحقول */
   fields: {
@@ -704,6 +706,9 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
       + '<div id="catsList"></div><button type="button" class="btn sec sm" id="addCat">➕ إضافة فئة</button>');
     H += sec('البيكسلات (فيسبوك / تيك توك)', '<p class="muted">أضف بيكسلاً واحداً أو أكثر. تُطلق الأحداث على جميعها معاً (بما فيها الشراء في صفحة الشكر).</p>'
       + '<div id="pixList"></div><button type="button" class="btn sec sm" id="addPix">➕ إضافة بيكسل</button>');
+    H += sec('علمَا الترجمة (عربي / فرنسي)', '<p class="muted">تحكّم بإظهار زرّي تبديل اللغة في الموقع.</p>'
+      + '<label class="chk"><input type="checkbox" id="s_langshow" ' + ((c.lang_show === 0 || c.lang_show === false) ? '' : 'checked') + '> إظهار علمَي الترجمة في الموقع (الصفحات العامة)</label>'
+      + '<label class="chk"><input type="checkbox" id="s_langshowprod" ' + ((c.lang_show_product === 0 || c.lang_show_product === false) ? '' : 'checked') + '> إظهار علمَي الترجمة في صفحات المنتجات</label>');
     H += sec('النصوص', fText('عنوان الاستمارة', 's_ft', c.txt_form_title) + fText('النص التعريفي', 's_fs', c.txt_form_sub) + fText('عنوان التوصيل', 's_dl', c.txt_delivery_lbl) + '<div class="grid2">' + fText('عنوان الملخّص', 's_sm', c.txt_summary) + fText('نص زر الطلب', 's_sub', c.txt_submit) + '</div>'
       + '<label class="chk"><input type="checkbox" id="s_btnprice" ' + ((c.btn_price_show === 0 || c.btn_price_show === false) ? '' : 'checked') + '> إظهار السعر على يمين زرّ «اطلب الآن»</label>'
       + '<div class="grid2">' + fColor('لون شارة السعر', 's_bpbg', c.btn_price_bg || '#ef4444') + fNum('حجم خط الشارة (px)', 's_bpsize', (c.btn_price_size == null ? 13 : c.btn_price_size)) + '</div>');
@@ -870,6 +875,8 @@ window.WILAYAS = {"adrar":{"name":"أدرار Adrar 01","matricule":"01","office
     c.FB_PIXEL_ID = '';   // انتقل إلى قائمة pixels
     c.txt_form_title = val('s_ft'); c.txt_form_sub = val('s_fs'); c.txt_delivery_lbl = val('s_dl'); c.txt_summary = val('s_sm'); c.txt_submit = val('s_sub');
     c.btn_price_show = $('#s_btnprice').checked ? 1 : 0;
+    c.lang_show = $('#s_langshow').checked ? 1 : 0;
+    c.lang_show_product = $('#s_langshowprod').checked ? 1 : 0;
     c.btn_price_bg = val('s_bpbg'); c.btn_price_size = Math.max(9, Math.min(28, num('s_bpsize') || 13));
     c.colors = { primary: val('s_c1'), button: val('s_c2'), total: val('s_c3'), page_bg: val('s_c4') };
     c.fields = {};
